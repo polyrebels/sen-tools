@@ -24,6 +24,8 @@ Converts triangles to quads – better than Blender's built-in *Tris to Quads* (
 | Remove Leftover Triangles | Resolve the rest with short strip cuts |
 | Force All Quads | Also convert slivers and pole triangles |
 | Redo Existing Quads | Re-triangulate selected quads first and redo them |
+| Relax | Even out the new quads with FlowRelax |
+| Relax Iterations | How often the vertices are moved |
 
 ## NgonFix – N-gons to Quads
 Fills n-gons with clean quads.
@@ -41,6 +43,23 @@ Fills n-gons with clean quads.
 | Edge Flow | Continue existing edge lines (0 = off) |
 | Fix Odd N-gons | Remove the triangle that odd n-gons leave with short cuts |
 | Max Cut Length | How many quads a cut may run through |
+
+## FlowRelax – Relax Faces
+Evens out uneven quads by sliding vertices along the surface. The shape stays the same.
+
+- Borders, UV seams, material borders, sharp edges and creases stay in place.
+- UVs and vertex weights move along, so textures and rigs stay in place.
+- Edit Mode: selected faces. Object Mode: all selected meshes.
+
+**Open:** Sidebar › SEN Tools › TopoKit › **Relax Faces**, Right-click › **SEN Tools** or **Face › FlowRelax: Relax Faces**
+
+| Option | Meaning |
+|---|---|
+| Iterations | How often the vertices are moved |
+| Strength | How far a vertex moves per iteration |
+| Keep Edges Above | Vertices on edges sharper than this angle stay in place |
+| Keep Seams | Vertices on edges marked as seam stay in place |
+| Keep UVs and Weights | Move UVs and vertex weights with the vertices. Vertices on UV island borders stay in place |
 
 ## MeshInspector
 Checks the active mesh. Sidebar › SEN Tools › TopoKit › Inspect › **Analyze**.

@@ -35,6 +35,8 @@ import bpy
 import bmesh
 from bpy.props import BoolProperty, FloatProperty, IntProperty
 
+from . import flowrelax
+
 
 # ---------------------------------------------------------------------------
 # Geometry helpers
@@ -1017,6 +1019,15 @@ class MESH_OT_sen_quadflow(bpy.types.Operator):
         name="Redo Existing Quads",
         description="Triangulate selected quads first, so the whole selection is re-paired optimally",
         default=False)
+    relax: BoolProperty(
+        name="Relax",
+        description="Even out the new quads afterwards with FlowRelax. "
+                    "The shape stays the same, UVs and weights move along",
+        default=False)
+    relax_iterations: IntProperty(
+        name="Relax Iterations",
+        description="How often the vertices are moved",
+        default=10, min=1, max=200)
     delimit_seam: BoolProperty(name="Seams", default=False)
     delimit_sharp: BoolProperty(name="Sharp", default=False)
     delimit_material: BoolProperty(name="Materials", default=False)
@@ -1052,6 +1063,11 @@ class MESH_OT_sen_quadflow(bpy.types.Operator):
         col.separator()
         col.prop(self, "retriangulate")
         col.separator()
+        col.prop(self, "relax")
+        sub = col.column()
+        sub.active = self.relax
+        sub.prop(self, "relax_iterations")
+        col.separator()
         col.label(text="Delimit:")
         row = col.row(align=True)
         row.prop(self, "delimit_seam", toggle=True)
@@ -1080,6 +1096,9 @@ class MESH_OT_sen_quadflow(bpy.types.Operator):
             "delimit_uv": self.delimit_uv,
         }
 
+    def _relax_opts(self):
+        return flowrelax.default_opts(iterations=self.relax_iterations)
+
     def execute(self, context):
         opts = self._opts()
         total_q = total_t = 0
@@ -1089,7 +1108,11 @@ class MESH_OT_sen_quadflow(bpy.types.Operator):
                 me = ob.data
                 bm = bmesh.from_edit_mesh(me)
                 faces = [f for f in bm.faces if f.select]
+                ref = flowrelax.Reference(bm) if self.relax else None
                 q, t = tris_to_quads_bmesh(bm, faces, opts, use_select=True)
+                if ref is not None:
+                    flowrelax.relax(bm, [f for f in bm.faces if f.select], self._relax_opts(), ref)
+                    ref.free()
                 total_q += q
                 total_t += t
                 bmesh.update_edit_mesh(me, loop_triangles=True, destructive=True)
@@ -1101,7 +1124,11 @@ class MESH_OT_sen_quadflow(bpy.types.Operator):
                 done.add(ob.data)
                 bm = bmesh.new()
                 bm.from_mesh(ob.data)
+                ref = flowrelax.Reference(bm) if self.relax else None
                 q, t = tris_to_quads_bmesh(bm, list(bm.faces), opts)
+                if ref is not None:
+                    flowrelax.relax(bm, list(bm.faces), self._relax_opts(), ref)
+                    ref.free()
                 bm.to_mesh(ob.data)
                 bm.free()
                 ob.data.update()
