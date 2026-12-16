@@ -25,8 +25,8 @@
   "data_model": null,
   "protocol_version": null,
   "links": {
-    "repository": "https://github.com/polyrebels/SEN-Tools",
-    "extension_index": "https://raw.githubusercontent.com/polyrebels/SEN-Tools/main/repo/index.json"
+    "repository": "https://github.com/polyrebels/sen-tools",
+    "extension_index": "https://raw.githubusercontent.com/polyrebels/sen-tools/main/repo/index.json"
   },
   "author": "PolyRebels",
   "copyright": "© 2026 PolyRebels"
