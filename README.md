@@ -18,23 +18,5 @@ Free Blender add-ons by **PolyRebels**.
 1. Download: [SEN QuadFlow 1.0.0](https://github.com/polyrebels/SEN-Tools/raw/main/repo/sen_quadflow-1.0.0.zip)
 2. Blender › **Edit › Preferences › Add-ons › ▾ › Install from Disk…**
 
-## Repository layout
-```
-addons/<addon_id>/        one folder per add-on
-    __init__.py
-    blender_manifest.toml
-    README.md
-repo/                     built zips + index.json
-tools/build.py            builds all add-ons into repo/
-tools/check.py            checks that repo/ matches the sources
-tools/blender_ext.py      Blender's extension tool
-```
-
-## Adding or updating an add-on
-1. New add-on: create `addons/<addon_id>/` with `__init__.py` and `blender_manifest.toml`.
-   Update: raise `version` in `blender_manifest.toml` and `bl_info`.
-2. Run `python tools/build.py`.
-3. Commit `addons/` **and** `repo/` and push to `main`.
-
 ## License
 All add-ons: GPL-3.0-or-later © 2026 PolyRebels
