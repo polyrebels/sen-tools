@@ -7,6 +7,6 @@ Regeln für alle Repos: `docs/STANDARDS.md` (nur per `Brain/tools/sync_standards
 - Commits nach Conventional Commits, auf Englisch.
 - Repo-README ist nur für Nutzer, auf Englisch, ohne erklärende Zusätze.
 - Jede Änderung an `addons/` braucht danach `python tools/build.py` und `python tools/check.py`. `repo/` wird mit committet.
-- Vor dem Push mit Blender 5.2 testen: `python tests/blender/topokit/run.py` (venv mit `tests/requirements.txt`).
+- Vor dem Push mit Blender 5.2 testen. Mit installiertem Blender: `python tools/blender_test.py --blender <blender.exe>` (oder Umgebungsvariable `SEN_BLENDER`; Standard-Skript `smoke_addon.py`, weitere Skripte und Argumente dahinter, leerer Benutzerordner). Alternativ mit bpy-venv (`tests/requirements.txt`): `python tests/blender/topokit/run.py`. Beide müssen mit `RESULT OK` enden.
 - Repo nicht umbenennen und `repo/` nicht verschieben: Die Extension-URL hängt daran.
 - Zeilenenden LF (`.gitattributes`), sonst passen die Zips nicht zu den Quellen.
