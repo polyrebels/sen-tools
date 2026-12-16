@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     tags: ["*-v*"]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -37,7 +39,11 @@ jobs:
           id="${TAG%-v*}"; ver="${TAG##*-v}"
           zip="dist/${id}-${ver}.zip"
           test -f "$zip" || { echo "missing $zip (check version in blender_manifest.toml)"; exit 1; }
-          gh release create "$TAG" "$zip" --title "$id $ver" --generate-notes
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$zip" --clobber          # release made on github.com
+          else
+            gh release create "$TAG" "$zip" --title "$id $ver" --generate-notes
+          fi
 
   deploy:
     needs: build
