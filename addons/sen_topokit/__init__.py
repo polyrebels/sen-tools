@@ -17,11 +17,11 @@ bl_info = {
 import bpy
 
 from . import sen_hub
-from .modules import flowrelax, inspector, ngonfix, quadflow, trifix
+from .modules import flowrelax, inspector, ngonfix, polemover, quadflow, trifix
 
 TOOL_ID = "topokit"
 
-_MODULES = (flowrelax, quadflow, ngonfix, trifix, inspector)
+_MODULES = (flowrelax, quadflow, ngonfix, trifix, polemover, inspector)
 
 
 # ---------------------------------------------------------------------------
@@ -50,6 +50,10 @@ class SEN_TOPOKIT_PT_convert(_TopoKitPanel, bpy.types.Panel):
         col.operator(ngonfix.MESH_OT_sen_ngonfix.bl_idname, text="N-gons to Quads", icon='MESH_GRID')
         if context.mode == 'EDIT_MESH':
             col.operator(trifix.MESH_OT_sen_trifix.bl_idname, text="Fix Triangles", icon='MOD_TRIANGULATE')
+            col.operator(polemover.MESH_OT_sen_polemove.bl_idname, text="Move Pole",
+                         icon=polemover.ICONS["move"])
+            col.operator(polemover.MESH_OT_sen_polepairs.bl_idname, text="Cancel Pole Pairs",
+                         icon=polemover.ICONS["pairs"])
         col.separator()
         col.operator(flowrelax.MESH_OT_sen_flowrelax.bl_idname, text="Relax Faces", icon='MOD_SMOOTH')
         if context.mode == 'OBJECT':
@@ -74,6 +78,9 @@ def _context_menu(layout, context):
     layout.operator(ngonfix.MESH_OT_sen_ngonfix.bl_idname, text="N-gons to Quads", icon='MESH_GRID')
     if context.mode == 'EDIT_MESH':
         layout.operator(trifix.MESH_OT_sen_trifix.bl_idname, text="Fix Triangles", icon='MOD_TRIANGULATE')
+        layout.operator(polemover.MESH_OT_sen_polemove.bl_idname, text="Move Pole", icon=polemover.ICONS["move"])
+        layout.operator(polemover.MESH_OT_sen_polepairs.bl_idname, text="Cancel Pole Pairs",
+                        icon=polemover.ICONS["pairs"])
     layout.operator(flowrelax.MESH_OT_sen_flowrelax.bl_idname, text="Relax Faces", icon='MOD_SMOOTH')
     layout.operator(inspector.MESH_OT_sen_inspect.bl_idname, text="Analyze Mesh", icon='VIEWZOOM')
 
@@ -83,6 +90,8 @@ def _face_menu(self, context):
     self.layout.operator(ngonfix.MESH_OT_sen_ngonfix.bl_idname, icon='MESH_GRID')
     if context.mode == 'EDIT_MESH':
         self.layout.operator(trifix.MESH_OT_sen_trifix.bl_idname, icon='MOD_TRIANGULATE')
+        self.layout.operator(polemover.MESH_OT_sen_polemove.bl_idname, icon=polemover.ICONS["move"])
+        self.layout.operator(polemover.MESH_OT_sen_polepairs.bl_idname, icon=polemover.ICONS["pairs"])
     self.layout.operator(flowrelax.MESH_OT_sen_flowrelax.bl_idname, icon='MOD_SMOOTH')
 
 

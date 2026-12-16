@@ -208,6 +208,10 @@ def draw(layout, context):
                 fix = row.row(align=True)
                 fix.enabled = n > 0 and context.mode == 'EDIT_MESH'
                 fix.operator("mesh.sen_trifix", text="", icon='MOD_TRIANGULATE')
+            elif kind in {"POLES3", "POLES5"}:
+                fix = row.row(align=True)
+                fix.enabled = n > 0 and context.mode == 'EDIT_MESH'
+                fix.operator("mesh.sen_polepairs", text="", icon='AUTOMERGE_ON')
 
 
 def clear_cache():

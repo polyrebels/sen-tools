@@ -93,8 +93,8 @@ class QuadState:
         h = (v, f1[(j + 1) % 4], f1[(j + 2) % 4], u, f2[(k + 1) % 4], f2[(k + 2) % 4])
         return h, fids
 
-    def rotate(self, a, b, ccw):
-        """Rotate edge (a, b). Returns (new state, removed face ids, added face ids) or None."""
+    def preview(self, a, b, ccw):
+        """Check a rotation without building it: (face ids, quad1, quad2, new edge) or None."""
         hx = self.hexagon(a, b)
         if hx is None:
             return None
@@ -110,6 +110,14 @@ class QuadState:
         q2 = (h[(i + 3) % 6], h[(i + 4) % 6], h[(i + 5) % 6], h[i])
         if len(set(q1)) != 4 or len(set(q2)) != 4:
             return None
+        return tuple(fids), q1, q2, (c, d)
+
+    def rotate(self, a, b, ccw):
+        """Rotate edge (a, b). Returns (new state, removed face ids, added face ids) or None."""
+        pv = self.preview(a, b, ccw)
+        if pv is None:
+            return None
+        fids, q1, q2, _cd = pv
         s = self._copy()
         for fid in fids:
             f = s.faces.pop(fid)
@@ -132,7 +140,7 @@ class QuadState:
                 s.edge_faces.setdefault(e, []).append(fid)
                 for v in e:
                     s.vert_edges.setdefault(v, set()).add(e)
-        return s, tuple(fids), tuple(added)
+        return s, fids, tuple(added)
 
 
 # ---------------------------------------------------------------------------
@@ -143,6 +151,8 @@ import math  # noqa: E402
 
 MIN_ANGLE = math.radians(5.0)
 MAX_FOLD = math.radians(60.0)
+MAX_REFLEX = math.radians(10.0)  # straight corners on curved surfaces bend a little inward
+_SIN_REFLEX = math.sin(MAX_REFLEX)
 
 
 def _sub(a, b):
@@ -182,8 +192,8 @@ def _normal(face, pos):
 
 
 def quad_ok(quad, old_quads, pos):
-    """New quad: corners >= 5 deg and not concave (straight 180 deg corners are fine),
-    fold <= 60 deg over the diagonals with two real triangles, same side as the old faces."""
+    """New quad: corners >= 5 deg, no corner bent inward by more than 10 deg,
+    fold <= 60 deg over the better diagonal, same side as the old faces."""
     n = _normal(quad, pos)
     if _len(n) < 1e-12:
         return False
@@ -193,16 +203,17 @@ def quad_ok(quad, old_quads, pos):
         a = _angle(e1, e2)
         if a is None or a < MIN_ANGLE:
             return False
-        # concave corner: the turn goes against the quad normal
-        if _dot(_cross(e2, e1), n) < -1e-6 * _len(n) * _len(e1) * _len(e2):
+        # concave corner: the turn goes against the quad normal by more than MAX_REFLEX
+        if _dot(_cross(e2, e1), n) < -_SIN_REFLEX * _len(n) * _len(e1) * _len(e2):
             return False
+    # fold over the better diagonal; the other one may cut off a sliver at a straight corner
+    folds = []
     for i in range(2):
         a, b, c, d = (quad[(i + k) % 4] for k in range(4))
         n1, n2 = _tri_normal(pos, a, b, c), _tri_normal(pos, a, c, d)
-        if _len(n1) < 1e-12 or _len(n2) < 1e-12:
-            continue
-        if _angle(n1, n2) > MAX_FOLD:
-            return False
+        folds.append(0.0 if _len(n1) < 1e-12 or _len(n2) < 1e-12 else _angle(n1, n2))
+    if min(folds) > MAX_FOLD:
+        return False
     ref = (0.0, 0.0, 0.0)
     for q in old_quads:
         m = _normal(q, pos)
@@ -238,7 +249,7 @@ class Plan:
 
 
 class _Ctx:
-    """Distances in mean edge lengths, start charges, sinks."""
+    """Distances in mean edge lengths, start charges, border."""
 
     def __init__(self, start, pos, opts):
         self.start = start
@@ -247,8 +258,19 @@ class _Ctx:
         lens = [_len(_sub(pos[a], pos[b])) for a, b in (tuple(e) for e in start.edge_faces)]
         self.unit = (sum(lens) / len(lens)) if lens else 1.0
         self.q0 = {v: start.charge(v) for v in start.vert_edges}
+        self.border = start.border
         self.border_pos = [pos[v] for v in start.border if v in start.vert_edges]
         self._bd = {}
+        self._ok = {}
+        self.sink_cache = {}
+
+    def quad_ok(self, q1, q2, old):
+        key = (_canon(q1), _canon(q2))
+        r = self._ok.get(key)
+        if r is None:
+            r = quad_ok(q1, old, self.pos) and quad_ok(q2, old, self.pos)
+            self._ok[key] = r
+        return r
 
     def dist(self, a, b):
         return _len(_sub(self.pos[a], self.pos[b])) / self.unit
@@ -261,42 +283,111 @@ class _Ctx:
             self._bd[v] = d
         return d
 
-    def changed(self, st):
-        return {v: st.charge(v) - self.q0.get(v, 0) for v in st.vert_edges
-                if st.charge(v) != self.q0.get(v, 0)}
+    def charge(self, node, v):
+        return self.q0.get(v, 0) + node.chg.get(v, 0)
 
-    def border_ok(self, st):
-        if self.opts["use_border"]:
-            return True
-        return all(st.charge(v) == self.q0.get(v, 0) for v in st.border if v in st.vert_edges)
+    def border_ok(self, node):
+        return self.opts["use_border"] or not any(v in self.border for v in node.chg)
 
-    def sink(self, st, v, sign, others):
+    def sink(self, v, sign, others):
         """Distance from v to the nearest place where a charge of this sign can vanish."""
         best = math.inf
         if self.opts["use_border"]:
-            best = 0.5 if v in st.border else self.border_dist(v)
+            best = 0.5 if v in self.border else self.border_dist(v)
         for w, q in others.items():
             if w != v and q * sign < 0:
                 best = min(best, self.dist(v, w))
         return best
 
 
-def _mirror_step(st, mirror, a, b, new_edge):
-    """The mirrored rotation on st: the one whose new edge is the mirror of new_edge."""
-    ma, mb = mirror.get(a), mirror.get(b)
-    if ma is None or mb is None or {ma, mb} == {a, b}:
+class _Node:
+    """A search state. `state` is built only for nodes that enter the beam."""
+    __slots__ = ("state", "parent", "steps", "own", "sing", "chg", "h", "cost")
+
+
+def _fhash(face):
+    return hash(_canon(face))
+
+
+def _apply_delta(ctx, sing, chg, verts_minus, verts_plus):
+    """Charges after a rotation: valence -1 at verts_minus (charge +1), +1 at verts_plus."""
+    sing = dict(sing)
+    chg = dict(chg)
+    for vs, dq in ((verts_minus, 1), (verts_plus, -1)):
+        for v in vs:
+            c = chg.get(v, 0) + dq
+            if c:
+                chg[v] = c
+            else:
+                chg.pop(v, None)
+            if v not in ctx.border:
+                q = ctx.q0.get(v, 0) + c
+                if q:
+                    sing[v] = q
+                else:
+                    sing.pop(v, None)
+    return sing, chg
+
+
+def _materialize(node):
+    if node.state is None:
+        st = _materialize(node.parent)
+        for a, b, ccw in node.own:
+            st = st.rotate(a, b, ccw)[0]
+        node.state = st
+    return node.state
+
+
+def _expand(ctx, parent, a, b, ccw, mirror, seen):
+    """Child node for rotating (a, b) (plus its mirror), or None."""
+    st = parent.state
+    pv = st.preview(a, b, ccw)
+    if pv is None:
         return None
-    want = {mirror.get(v) for v in new_edge}
-    for ccw in (True, False):
-        r = st.rotate(ma, mb, ccw)
-        if r is not None and set(_new_edge(r[0], r[2])) == want:
-            return (ma, mb, ccw), r
-    return None
-
-
-def _new_edge(st, added):
-    a, b = (set(st.faces[i]) for i in added)
-    return tuple(a & b)
+    fids, q1, q2, cd = pv
+    old = [st.faces[i] for i in fids]
+    h = parent.h ^ _fhash(old[0]) ^ _fhash(old[1]) ^ _fhash(q1) ^ _fhash(q2)
+    if mirror is None and h in seen:
+        return None
+    if not ctx.quad_ok(q1, q2, old):
+        return None
+    sing, chg = _apply_delta(ctx, parent.sing, parent.chg, (a, b), cd)
+    own = [(a, b, ccw)]
+    if mirror is not None:
+        ma, mb = mirror.get(a), mirror.get(b)
+        if ma is None or mb is None or {ma, mb} == {a, b}:
+            return None
+        want = {mirror.get(cd[0]), mirror.get(cd[1])}
+        touched = set(old[0]) | set(old[1])
+        base = st
+        mverts = {v for f in st.edge_faces.get(_edge(ma, mb), ()) for v in st.faces[f]}
+        if touched & mverts:
+            # the mirrored rotation overlaps the first one: check it on the rotated state
+            base = st.rotate(a, b, ccw)[0]
+        found = None
+        for mccw in (True, False):
+            mp = base.preview(ma, mb, mccw)
+            if mp is not None and set(mp[3]) == want:
+                found = (mccw, mp)
+                break
+        if found is None:
+            return None
+        mccw, (mfids, mq1, mq2, mcd) = found
+        mold = [base.faces[i] for i in mfids]
+        h ^= _fhash(mold[0]) ^ _fhash(mold[1]) ^ _fhash(mq1) ^ _fhash(mq2)
+        if h in seen or not ctx.quad_ok(mq1, mq2, mold):
+            return None
+        sing, chg = _apply_delta(ctx, sing, chg, (ma, mb), mcd)
+        own.append((ma, mb, mccw))
+    n = _Node()
+    n.state = None
+    n.parent = parent
+    n.own = own
+    n.steps = parent.steps + own
+    n.sing = sing
+    n.chg = chg
+    n.h = h
+    return n
 
 
 _EXTRA_DEPTH = 2  # after the first solution, look this many steps further for variants
@@ -304,60 +395,74 @@ _EXTRA_DEPTH = 2  # after the first solution, look this many steps further for v
 
 def _search(start, pos, seeds, opts, mirror, cost_fn, goal_fn, rank_fn):
     ctx = _Ctx(start, pos, opts)
-    frontier = [(cost_fn(ctx, start, 0), [], start)]
-    seen = {start.key()}
+    root = _Node()
+    root.state = start
+    root.parent = None
+    root.own = []
+    root.steps = []
+    root.sing = start.singular()
+    root.chg = {}
+    root.h = 0
+    for f in start.faces.values():
+        root.h ^= _fhash(f)
+    frontier = [root]
+    seen = {root.h}
     solutions = []
     first = None
     for depth in range(opts["max_steps"]):
         children = []
-        for _c, steps, st in frontier:
-            active = set(seeds) | set(ctx.changed(st))
+        for node in frontier:
+            st = _materialize(node)
+            active = set(seeds) | set(node.chg)
             edges = set()
             for v in active:
                 edges.update(st.edges_of(v))
             for e in edges:
                 a, b = sorted(e)
                 for ccw in (True, False):
-                    r = st.rotate(a, b, ccw)
-                    if r is None:
+                    child = _expand(ctx, node, a, b, ccw, mirror, seen)
+                    if child is None or child.h in seen:
                         continue
-                    nst, removed, added = r
-                    old = [st.faces[i] for i in removed]
-                    if not all(quad_ok(nst.faces[i], old, pos) for i in added):
-                        continue
-                    new_steps = steps + [(a, b, ccw)]
-                    if mirror is not None:
-                        m = _mirror_step(nst, mirror, a, b, _new_edge(nst, added))
-                        if m is None:
-                            continue
-                        mstep, (mst, mremoved, madded) = m
-                        mold = [nst.faces[i] for i in mremoved]
-                        if not all(quad_ok(mst.faces[i], mold, pos) for i in madded):
-                            continue
-                        nst = mst
-                        new_steps.append(mstep)
-                    k = nst.key()
-                    if k in seen:
-                        continue
-                    seen.add(k)
-                    if goal_fn(ctx, nst) and ctx.border_ok(nst):
-                        solutions.append(Plan(new_steps, nst, cost_fn(ctx, nst, len(new_steps))))
-                        continue
-                    children.append((cost_fn(ctx, nst, len(new_steps)), new_steps, nst))
+                    seen.add(child.h)
+                    child.cost = cost_fn(ctx, child)
+                    if goal_fn(ctx, child) and ctx.border_ok(child):
+                        solutions.append(child)
+                    else:
+                        children.append(child)
         if solutions and first is None:
             first = depth
         if (len(solutions) >= opts["max_solutions"] or not children
                 or (first is not None and depth >= first + _EXTRA_DEPTH)):
             break
-        children.sort(key=lambda c: c[0])
+        children.sort(key=lambda c: c.cost)
         frontier = children[:opts["beam"]]
-    solutions.sort(key=lambda p: rank_fn(ctx, p))
-    return solutions[:opts["max_solutions"]]
+    plans = [Plan(n.steps, _materialize(n), n.cost) for n in solutions]
+    plans.sort(key=lambda p: rank_fn(ctx, p))
+    return plans[:opts["max_solutions"]]
 
 
 def _changed_quads(start, plan):
     keys = start.key()
     return [f for f in plan.state.faces.values() if _canon(f) not in keys]
+
+
+def _mirror_ok(state, mirror):
+    if mirror is None:
+        return None
+    sing = state.singular()
+    if any(mirror.get(v) is None or sing.get(mirror[v]) != q for v, q in sing.items()):
+        return None
+    return mirror
+
+
+def _pole_sink(ctx, v, others):
+    best = ctx.sink_cache.get(v)
+    if best is None:
+        best = (0.5 if v in ctx.border else ctx.border_dist(v)) if ctx.opts["use_border"] else math.inf
+        for w in others:
+            best = min(best, ctx.dist(v, w))
+        ctx.sink_cache[v] = best
+    return best
 
 
 def move_pole(state, pos, pole, target, opts, mirror):
@@ -366,21 +471,23 @@ def move_pole(state, pos, pole, target, opts, mirror):
     if q == 0 or pole in state.border or target in state.border or target not in state.vert_edges:
         return []
     count0 = len(state.singular())
+    mirror = _mirror_ok(state, mirror)
+    others = [v for v in state.singular() if v != pole]
 
-    def cost(ctx, st, n):
+    def cost(ctx, n):
         c = 0.0
-        if st.charge(target) != q:
-            cands = [v for v in st.vert_edges if st.charge(v) == q and v not in st.border]
+        if ctx.charge(n, target) != q:
+            cands = [v for v, x in n.sing.items() if x == q]
             c += 4.0 * min((ctx.dist(target, v) for v in cands), default=10.0)
-        changed = ctx.changed(st)
-        for v, dq in changed.items():
-            if (v == pole and st.charge(v) == 0) or (v == target and st.charge(v) == q):
+        for v, dq in n.chg.items():
+            if (v == pole and ctx.charge(n, v) == 0) or (v == target and ctx.charge(n, v) == q):
                 continue
-            c += abs(dq) * ctx.sink(st, v, dq, changed)
-        return c + 0.1 * n
+            # a new pair is pushed to the border or into one of the other poles
+            c += abs(dq) * min(_pole_sink(ctx, v, others), 10.0)
+        return c + 0.1 * len(n.steps)
 
-    def goal(ctx, st):
-        return st.charge(target) == q and st.charge(pole) == 0 and len(st.singular()) <= count0
+    def goal(ctx, n):
+        return ctx.charge(n, target) == q and ctx.charge(n, pole) == 0 and len(n.sing) <= count0
 
     def rank(ctx, p):
         return (len(p.steps), quality(_changed_quads(state, p), pos))
@@ -393,16 +500,16 @@ def cancel_pairs(state, pos, poles, opts, mirror):
     count0 = len(state.singular())
     if not poles or count0 == 0:
         return []
+    mirror = _mirror_ok(state, mirror)
 
-    def cost(ctx, st, n):
-        sing = st.singular()
-        c = 2.0 * len(sing)
-        for v, q in sing.items():
-            c += 0.5 * abs(q) * min(ctx.sink(st, v, q, sing), 10.0)
-        return c + 0.1 * n
+    def cost(ctx, n):
+        c = 2.0 * len(n.sing)
+        for v, q in n.sing.items():
+            c += 0.5 * abs(q) * min(ctx.sink(v, q, n.sing), 10.0)
+        return c + 0.1 * len(n.steps)
 
-    def goal(ctx, st):
-        return len(st.singular()) < count0
+    def goal(ctx, n):
+        return len(n.sing) < count0
 
     def rank(ctx, p):
         return (len(p.state.singular()), len(p.steps), quality(_changed_quads(state, p), pos))

@@ -208,3 +208,52 @@ def test_mirror_plans_symmetric():
     assert {mirror[v]: q for v, q in end.items()} == end
     assert len(end) < len(sing)
     assert len(plans[0].steps) % 2 == 0
+
+
+def test_mirror_ignored_for_asymmetric_poles():
+    # symmetric grid, but the poles are not mirrored: plan without the mirror
+    n = 12
+    s, pos = two_pairs(n)
+    mirror = {vid(n, x, y): vid(n, n - x, y) for y in range(n + 1) for x in range(n + 1)}
+    plans = core.cancel_pairs(s, pos, list(s.singular()), OPTS, mirror)
+    assert plans and plans[0].state.singular() == {}
+
+
+def test_quad_ok_accepts_nearly_straight_reflex_corner():
+    # on curved surfaces a straight corner bends a few degrees inward
+    bent = {0: (0, 0, 0), 1: (1, 0.03, 0), 2: (2, 0, 0), 3: (0, 1, 0)}
+    assert core.quad_ok((0, 1, 2, 3), [(0, 1, 2, 3)], bent)
+    reflex = {0: (0, 0, 0), 1: (1, 0.5, 0), 2: (2, 0, 0), 3: (0, 1, 0)}
+    assert not core.quad_ok((0, 1, 2, 3), [(0, 1, 2, 3)], reflex)
+
+
+def test_quad_ok_fold_uses_better_diagonal():
+    # straight corner at 1 on a curved surface: the diagonal through it splits off a sliver
+    q = {0: (0, 0, 0), 1: (1, 0.02, 0.05), 2: (2, 0, 0), 3: (0, 1, 0.05)}
+    assert core.quad_ok((0, 1, 2, 3), [(0, 1, 2, 3)], q)
+
+
+def single_pole(n=12):
+    """Grid with one interior pole (its partner sits on the border)."""
+    s, pos = grid_state(n)
+    found = []
+    for e in sorted(s.edge_faces, key=sorted):
+        a, b = sorted(e)
+        for ccw in (True, False):
+            r = s.rotate(a, b, ccw)
+            if r and len(r[0].singular()) == 1:
+                found.append(r[0])
+    return found[len(found) // 2], pos
+
+
+def test_move_single_pole_near_border():
+    n = 12
+    s, pos = single_pole(n)
+    (pole, q), = s.singular().items()
+    px, py = pole % (n + 1), pole // (n + 1)
+    for dx, dy in ((0, -4), (2, -2)):
+        target = vid(n, px + dx, py + dy)
+        plans = timed(core.move_pole, s, pos, pole, target, OPTS, None)
+        assert plans, (dx, dy)
+        end = plans[0].state
+        assert end.charge(target) == q and end.charge(pole) == 0 and len(end.singular()) == 1
