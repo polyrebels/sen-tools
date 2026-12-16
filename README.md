@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/branding/sen-tools-logo-light.png">
+  <img alt="SEN Tools" src="assets/branding/sen-tools-logo.png" width="560">
+</picture>
+
 # SEN Tools
 
 Free Blender add-ons by **PolyRebels**. In Blender: Sidebar (N) › **SEN Tools**.
