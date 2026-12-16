@@ -49,6 +49,24 @@ Fills n-gons with clean quads.
 | Fix Odd N-gons | Remove the triangle that odd n-gons leave with short cuts |
 | Max Cut Length | How many quads a cut may run through |
 
+## TriFix – Fix Triangles
+Resolves single triangles in a quad mesh, the way you would by hand. Select one or more triangles in Edit Mode.
+
+- Two triangles close to each other are merged with the quads between them into new quads, without new vertices, where possible.
+- Otherwise a short cut through the quads connects them, or runs to the mesh border.
+- **Variant** in the operator panel switches between all solutions found, sorted from best to worst.
+- On symmetric meshes the mirrored side is fixed the same way.
+
+**Open:** Sidebar › SEN Tools › TopoKit › **Fix Triangles**, Right-click › **SEN Tools**, **Face › TriFix: Fix Triangles** or in MeshInspector next to *Triangles*
+
+| Option | Meaning |
+|---|---|
+| Variant | Which solution to use, 0 = best |
+| Max Cut Length | How many quads a cut may run through |
+| Use Mesh Border | A cut may end at the mesh border |
+| Symmetry X | Do the same on the mirrored side |
+| Relax | Even out the new quads afterwards |
+
 ## FlowRelax – Relax Faces
 Evens out uneven quads by sliding vertices along the surface. The shape stays the same.
 
@@ -76,7 +94,7 @@ Checks the active mesh. Sidebar › SEN Tools › TopoKit › Inspect › **Anal
 | Edges | Poles with 3 or 5+ edges, Open Borders |
 | Problems | Non-manifold Edges, Loose Geometry, Zero-area Faces, Flipped Normals |
 
-The select button next to each row selects these elements in Edit Mode.
+The select button next to each row selects these elements in Edit Mode. Next to *Triangles* a button runs TriFix on the selected triangles.
 
 ## Requirements
 Blender 4.2 or newer.

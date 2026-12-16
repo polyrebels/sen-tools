@@ -4,7 +4,7 @@ Free Blender add-ons by **PolyRebels**. In Blender: Sidebar (N) › **SEN Tools*
 
 | Add-on | Description | Version |
 |---|---|---|
-| [SEN TopoKit](addons/sen_topokit) | Topology tools: QuadFlow, NgonFix, FlowRelax, MeshInspector | 1.3.0 |
+| [SEN TopoKit](addons/sen_topokit) | Topology tools: QuadFlow, NgonFix, TriFix, FlowRelax, MeshInspector | 1.4.0 |
 
 ## Installation
 
@@ -16,7 +16,7 @@ Free Blender add-ons by **PolyRebels**. In Blender: Sidebar (N) › **SEN Tools*
 5. Install the add-ons from the list. Blender shows new versions at startup, install them with **Update**.
 
 ### Option B – Download the zip
-1. Download: [SEN TopoKit 1.3.0](https://github.com/polyrebels/SEN-Tools/raw/main/repo/sen_topokit-1.3.0.zip)
+1. Download: [SEN TopoKit 1.4.0](https://github.com/polyrebels/SEN-Tools/raw/main/repo/sen_topokit-1.4.0.zip)
 2. Blender › **Edit › Preferences › Add-ons › ▾ › Install from Disk…**
 
 ## License

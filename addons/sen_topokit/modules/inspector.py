@@ -204,6 +204,10 @@ def draw(layout, context):
             sub.enabled = n > 0
             op = sub.operator(MESH_OT_sen_inspect_select.bl_idname, text="", icon='RESTRICT_SELECT_OFF')
             op.kind = kind
+            if kind == "TRIS":
+                fix = row.row(align=True)
+                fix.enabled = n > 0 and context.mode == 'EDIT_MESH'
+                fix.operator("mesh.sen_trifix", text="", icon='MOD_TRIANGULATE')
 
 
 def clear_cache():

@@ -5,10 +5,10 @@
 bl_info = {
     "name": "SEN TopoKit",
     "author": "PolyRebels",
-    "version": (1, 3, 0),
+    "version": (1, 4, 0),
     "blender": (4, 2, 0),
     "location": "View3D > Sidebar > SEN Tools > TopoKit",
-    "description": "Topology tools: QuadFlow, NgonFix, FlowRelax and MeshInspector",
+    "description": "Topology tools: QuadFlow, NgonFix, TriFix, FlowRelax and MeshInspector",
     "category": "Mesh",
     "doc_url": "https://github.com/polyrebels/SEN-Tools/tree/main/addons/sen_topokit",
     "tracker_url": "https://github.com/polyrebels/SEN-Tools/issues",
@@ -17,11 +17,11 @@ bl_info = {
 import bpy
 
 from . import sen_hub
-from .modules import flowrelax, inspector, ngonfix, quadflow
+from .modules import flowrelax, inspector, ngonfix, quadflow, trifix
 
 TOOL_ID = "topokit"
 
-_MODULES = (flowrelax, quadflow, ngonfix, inspector)
+_MODULES = (flowrelax, quadflow, ngonfix, trifix, inspector)
 
 
 # ---------------------------------------------------------------------------
@@ -48,6 +48,8 @@ class SEN_TOPOKIT_PT_convert(_TopoKitPanel, bpy.types.Panel):
         col.scale_y = 1.4
         col.operator(quadflow.MESH_OT_sen_quadflow.bl_idname, text="Tris to Quads", icon='MOD_REMESH')
         col.operator(ngonfix.MESH_OT_sen_ngonfix.bl_idname, text="N-gons to Quads", icon='MESH_GRID')
+        if context.mode == 'EDIT_MESH':
+            col.operator(trifix.MESH_OT_sen_trifix.bl_idname, text="Fix Triangles", icon='MOD_TRIANGULATE')
         col.separator()
         col.operator(flowrelax.MESH_OT_sen_flowrelax.bl_idname, text="Relax Faces", icon='MOD_SMOOTH')
         if context.mode == 'OBJECT':
@@ -70,6 +72,8 @@ def _context_menu(layout, context):
     layout.label(text="TopoKit")
     layout.operator(quadflow.MESH_OT_sen_quadflow.bl_idname, text="Tris to Quads", icon='MOD_REMESH')
     layout.operator(ngonfix.MESH_OT_sen_ngonfix.bl_idname, text="N-gons to Quads", icon='MESH_GRID')
+    if context.mode == 'EDIT_MESH':
+        layout.operator(trifix.MESH_OT_sen_trifix.bl_idname, text="Fix Triangles", icon='MOD_TRIANGULATE')
     layout.operator(flowrelax.MESH_OT_sen_flowrelax.bl_idname, text="Relax Faces", icon='MOD_SMOOTH')
     layout.operator(inspector.MESH_OT_sen_inspect.bl_idname, text="Analyze Mesh", icon='VIEWZOOM')
 
@@ -77,6 +81,8 @@ def _context_menu(layout, context):
 def _face_menu(self, context):
     self.layout.operator(quadflow.MESH_OT_sen_quadflow.bl_idname, icon='MOD_REMESH')
     self.layout.operator(ngonfix.MESH_OT_sen_ngonfix.bl_idname, icon='MESH_GRID')
+    if context.mode == 'EDIT_MESH':
+        self.layout.operator(trifix.MESH_OT_sen_trifix.bl_idname, icon='MOD_TRIANGULATE')
     self.layout.operator(flowrelax.MESH_OT_sen_flowrelax.bl_idname, icon='MOD_SMOOTH')
 
 

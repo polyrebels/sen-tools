@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "sen_topokit"
-version = "1.3.0"
+version = "1.4.0"
 name = "SEN TopoKit"
 tagline = "Topology tools: quads from tris and n-gons, mesh checks"
 maintainer = "PolyRebels"
