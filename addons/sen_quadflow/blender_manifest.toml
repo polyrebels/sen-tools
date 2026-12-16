@@ -1,0 +1,17 @@
+schema_version = "1.0.0"
+
+id = "sen_quadflow"
+version = "1.0.0"
+name = "SEN QuadFlow"
+tagline = "Better tris to quads with edge flow and no leftover triangles"
+maintainer = "PolyRebels"
+website = "https://github.com/polyrebels/SEN-Tools"
+type = "add-on"
+
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+copyright = ["2026 PolyRebels"]
+tags = ["Mesh", "Modeling"]
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc", "README.md"]
