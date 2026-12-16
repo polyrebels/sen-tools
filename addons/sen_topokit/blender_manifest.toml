@@ -1,9 +1,9 @@
 schema_version = "1.0.0"
 
 id = "sen_topokit"
-version = "1.0.0"
+version = "1.1.0"
 name = "SEN TopoKit"
-tagline = "Topology tools: tris to quads with edge flow and more"
+tagline = "Topology tools: quads from tris and n-gons, mesh checks"
 maintainer = "PolyRebels"
 website = "https://github.com/polyrebels/SEN-Tools"
 type = "add-on"

@@ -25,6 +25,34 @@ Converts triangles to quads – better than Blender's built-in *Tris to Quads* (
 | Force All Quads | Also convert slivers and pole triangles |
 | Redo Existing Quads | Re-triangulate selected quads first and redo them |
 
+## NgonFix – N-gons to Quads
+Fills n-gons with clean quads.
+
+- **Four-sided n-gons** get a regular grid.
+- **Round n-gons** such as cylinder caps get a grid in the middle and a ring of quads to the border.
+- Other n-gons are triangulated and solved with QuadFlow.
+- Edit Mode: selected faces. Object Mode: all selected meshes.
+
+**Open:** Sidebar › SEN Tools › TopoKit › **N-gons to Quads**, Right-click › **SEN Tools** or **Face › NgonFix: N-gons to Quads**
+
+| Option | Meaning |
+|---|---|
+| Max Face Angle | Max bend inside a new quad |
+| Edge Flow | Continue existing edge lines (0 = off) |
+| Fix Odd N-gons | Remove the triangle that odd n-gons leave with short cuts |
+| Max Cut Length | How many quads a cut may run through |
+
+## MeshInspector
+Checks the active mesh. Sidebar › SEN Tools › TopoKit › Inspect › **Analyze**.
+
+| Group | Checks |
+|---|---|
+| Faces | Triangles, N-gons |
+| Edges | Poles with 3 or 5+ edges, Open Borders |
+| Problems | Non-manifold Edges, Loose Geometry, Zero-area Faces, Flipped Normals |
+
+The select button next to each row selects these elements in Edit Mode.
+
 ## Requirements
 Blender 4.2 or newer.
 

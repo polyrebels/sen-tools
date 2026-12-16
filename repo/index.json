@@ -7,8 +7,8 @@
       "schema_version": "1.0.0",
       "id": "sen_topokit",
       "name": "SEN TopoKit",
-      "tagline": "Topology tools: tris to quads with edge flow and more",
-      "version": "1.0.0",
+      "tagline": "Topology tools: quads from tris and n-gons, mesh checks",
+      "version": "1.1.0",
       "type": "add-on",
       "maintainer": "PolyRebels",
       "license": [
@@ -23,9 +23,9 @@
         "Mesh",
         "Modeling"
       ],
-      "archive_url": "./sen_topokit-1.0.0.zip",
-      "archive_size": 14894,
-      "archive_hash": "sha256:d00e794d44322a496a3ba321b5a60b202edb45b2f561f17b39a3d17504fc2605"
+      "archive_url": "./sen_topokit-1.1.0.zip",
+      "archive_size": 22490,
+      "archive_hash": "sha256:34167aff975b145d46844897bc4dd7e7aa6c04eacfcf20f9ff730e6fc4060b97"
     }
   ]
 }

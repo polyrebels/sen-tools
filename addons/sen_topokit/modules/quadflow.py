@@ -738,7 +738,7 @@ def _choose_caps(t, kind, faces, edges, t2, strict, min_angle, max_fold):
     return None
 
 
-def fix_leftover_triangles(bm, in_region, opts):
+def fix_leftover_triangles(bm, in_region, opts, path_region=None):
     """Resolve remaining triangles with strip cuts. Returns number fixed."""
     uv_layers = list(bm.loops.layers.uv) if opts["delimit_uv"] else []
     max_cost = float(opts["strip_length"])
@@ -759,7 +759,7 @@ def fix_leftover_triangles(bm, in_region, opts):
             cands = []
             bm.faces.index_update()
             for t in sorted(leftover, key=lambda f: f.index):
-                for cost, kind, faces, edges, t2 in _find_paths(t, leftover, in_region, limit, 1.5):
+                for cost, kind, faces, edges, t2 in _find_paths(t, leftover, path_region or in_region, limit, 1.5):
                     if kind == 'B' and not allow_border:
                         continue
                     caps = _choose_caps(t, kind, faces, edges, t2, strict, min_angle, max_fold)
@@ -948,7 +948,8 @@ def tris_to_quads_bmesh(bm, faces, opts, use_select=False):
             in_region = lambda f: f.select
         else:
             in_region = lambda f: True
-        fixed = fix_leftover_triangles(bm, in_region, dict(opts, select_new=use_select))
+        path_region = (lambda f: True) if opts.get("cut_outside") else None
+        fixed = fix_leftover_triangles(bm, in_region, dict(opts, select_new=use_select), path_region)
         remaining = sum(1 for f in bm.faces if len(f.verts) == 3 and in_region(f))
         created += fixed
     return created, remaining

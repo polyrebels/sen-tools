@@ -5,10 +5,10 @@
 bl_info = {
     "name": "SEN TopoKit",
     "author": "PolyRebels",
-    "version": (1, 0, 0),
+    "version": (1, 1, 0),
     "blender": (4, 2, 0),
     "location": "View3D > Sidebar > SEN Tools > TopoKit",
-    "description": "Topology tools: QuadFlow tris to quads with edge flow",
+    "description": "Topology tools: QuadFlow, NgonFix and MeshInspector",
     "category": "Mesh",
     "doc_url": "https://github.com/polyrebels/SEN-Tools/tree/main/addons/sen_topokit",
     "tracker_url": "https://github.com/polyrebels/SEN-Tools/issues",
@@ -17,11 +17,11 @@ bl_info = {
 import bpy
 
 from . import sen_hub
-from .modules import quadflow
+from .modules import inspector, ngonfix, quadflow
 
 TOOL_ID = "topokit"
 
-_MODULES = (quadflow,)
+_MODULES = (quadflow, ngonfix, inspector)
 
 
 # ---------------------------------------------------------------------------
@@ -47,8 +47,17 @@ class SEN_TOPOKIT_PT_convert(_TopoKitPanel, bpy.types.Panel):
         col = self.layout.column(align=True)
         col.scale_y = 1.4
         col.operator(quadflow.MESH_OT_sen_quadflow.bl_idname, text="Tris to Quads", icon='MOD_REMESH')
+        col.operator(ngonfix.MESH_OT_sen_ngonfix.bl_idname, text="N-gons to Quads", icon='MESH_GRID')
         if context.mode == 'OBJECT':
             self.layout.label(text="Converts all selected meshes", icon='INFO')
+
+
+class SEN_TOPOKIT_PT_inspect(_TopoKitPanel, bpy.types.Panel):
+    bl_label = "Inspect"
+    bl_order = 20
+
+    def draw(self, context):
+        inspector.draw(self.layout, context)
 
 
 # ---------------------------------------------------------------------------
@@ -58,13 +67,16 @@ class SEN_TOPOKIT_PT_convert(_TopoKitPanel, bpy.types.Panel):
 def _context_menu(layout, context):
     layout.label(text="TopoKit")
     layout.operator(quadflow.MESH_OT_sen_quadflow.bl_idname, text="Tris to Quads", icon='MOD_REMESH')
+    layout.operator(ngonfix.MESH_OT_sen_ngonfix.bl_idname, text="N-gons to Quads", icon='MESH_GRID')
+    layout.operator(inspector.MESH_OT_sen_inspect.bl_idname, text="Analyze Mesh", icon='VIEWZOOM')
 
 
 def _face_menu(self, context):
     self.layout.operator(quadflow.MESH_OT_sen_quadflow.bl_idname, icon='MOD_REMESH')
+    self.layout.operator(ngonfix.MESH_OT_sen_ngonfix.bl_idname, icon='MESH_GRID')
 
 
-_classes = (SEN_TOPOKIT_PT_convert,)
+_classes = (SEN_TOPOKIT_PT_convert, SEN_TOPOKIT_PT_inspect)
 _keymaps = []
 
 
@@ -91,6 +103,7 @@ def unregister():
     bpy.types.VIEW3D_MT_object.remove(_face_menu)
     bpy.types.VIEW3D_MT_edit_mesh_faces.remove(_face_menu)
     sen_hub.unregister_tool(TOOL_ID)
+    inspector.clear_cache()
     for cls in reversed(_classes):
         bpy.utils.unregister_class(cls)
     for module in reversed(_MODULES):
