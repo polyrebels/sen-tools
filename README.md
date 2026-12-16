@@ -7,7 +7,7 @@
 
 # SEN Tools
 
-Free Blender add-ons by **PolyRebels**. In Blender: Sidebar (N) › **SEN Tools**.
+Free Blender add-ons by **PolyRebels**
 
 | Add-on | Description | Version |
 |---|---|---|
