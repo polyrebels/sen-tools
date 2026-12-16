@@ -104,3 +104,107 @@ def test_valence_limits():
                 blocked += 1
     # every rotation of an edge at a would leave a with 2 edges
     assert blocked == 2 * len(s2.edges_of(a))
+
+
+# ---------------------------------------------------------------------------
+# Task 2: geometry, search, plans
+# ---------------------------------------------------------------------------
+
+import time  # noqa: E402
+
+OPTS = {"max_steps": 12, "use_border": True, "beam": 40, "max_solutions": 20}
+
+
+def two_pairs(n=12):
+    s, pos = grid_state(n)
+    s2, _r, _a = s.rotate(vid(n, 6, 6), vid(n, 7, 6), True)
+    return s2, pos
+
+
+def border_pair(n=8):
+    """A grid with exactly one interior 3/5 pair, made by one rotation near the border."""
+    s, pos = grid_state(n)
+    for e in sorted(s.edge_faces, key=sorted):
+        a, b = sorted(e)
+        for ccw in (True, False):
+            r = s.rotate(a, b, ccw)
+            if r and sorted(r[0].singular().values()) == [-1, 1]:
+                return r[0], pos
+    raise AssertionError("no border pair")
+
+
+def timed(fn, *a, **k):
+    t = time.perf_counter()
+    out = fn(*a, **k)
+    assert time.perf_counter() - t < 2.0
+    return out
+
+
+def test_quad_ok_rejects_folded():
+    flat = {0: (0, 0, 0), 1: (1, 0, 0), 2: (1, 1, 0), 3: (0, 1, 0)}
+    assert core.quad_ok((0, 1, 2, 3), [(0, 1, 2, 3)], flat)
+    assert not core.quad_ok((0, 3, 2, 1), [(0, 1, 2, 3)], flat)  # flipped normal
+    folded = {0: (0, 0, 0), 1: (1, 0, 0), 2: (1, 1, 0), 3: (1, 1, 1)}  # 90 degree fold
+    assert not core.quad_ok((0, 1, 2, 3), [(0, 1, 2, 3)], folded)
+    concave = {0: (0, 0, 0), 1: (2, 0, 0), 2: (0.5, 0.5, 0), 3: (0, 2, 0)}
+    assert not core.quad_ok((0, 1, 2, 3), [(0, 1, 2, 3)], concave)
+
+
+def test_quad_ok_accepts_straight_corner():
+    # a quad with three points on a line (180 degree corner) comes from rotating in a flat grid
+    straight = {0: (0, 0, 0), 1: (1, 0, 0), 2: (2, 0, 0), 3: (0, 1, 0)}
+    assert core.quad_ok((0, 1, 2, 3), [(0, 1, 2, 3)], straight)
+
+
+def test_cancel_two_pairs():
+    s, pos = two_pairs()
+    sing = list(s.singular())
+    plans = timed(core.cancel_pairs, s, pos, sing, OPTS, None)
+    assert plans
+    assert plans[0].state.singular() == {}
+    assert len(plans[0].steps) <= 2
+
+
+def test_cancel_pushes_pair_to_border():
+    s, pos = border_pair()
+    sing = list(s.singular())
+    plans = timed(core.cancel_pairs, s, pos, sing, OPTS, None)
+    assert plans and plans[0].state.singular() == {}
+    assert timed(core.cancel_pairs, s, pos, sing, dict(OPTS, use_border=False), None) == []
+
+
+def test_move_pair_member():
+    n = 12
+    s, pos = two_pairs(n)
+    sing = s.singular()
+    pole = next(v for v, q in sing.items() if q == 1)
+    px, py = pole % (n + 1), pole // (n + 1)
+    target = next(vid(n, px + dx, py + dy) for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2))
+                  if vid(n, px + dx, py + dy) not in sing)
+    plans = timed(core.move_pole, s, pos, pole, target, OPTS, None)
+    assert plans
+    end = plans[0].state
+    assert end.charge(target) == 1
+    assert end.charge(pole) == 0
+    assert len(end.singular()) <= len(sing)
+
+
+def test_mirror_plans_symmetric():
+    n = 12
+    s, pos = grid_state(n)
+    mirror = {vid(n, x, y): vid(n, n - x, y) for y in range(n + 1) for x in range(n + 1)}
+    s1, _r, add = s.rotate(vid(n, 2, 6), vid(n, 3, 6), True)
+    c, d = shared_edge(s1, add)
+    for ccw in (True, False):
+        r = s1.rotate(mirror[vid(n, 2, 6)], mirror[vid(n, 3, 6)], ccw)
+        if r and set(shared_edge(r[0], r[2])) == {mirror[c], mirror[d]}:
+            s2 = r[0]
+            break
+    sing = s2.singular()
+    assert {mirror[v]: q for v, q in sing.items()} == sing
+    plans = timed(core.cancel_pairs, s2, pos, list(sing), OPTS, mirror)
+    assert plans
+    end = plans[0].state.singular()
+    assert {mirror[v]: q for v, q in end.items()} == end
+    assert len(end) < len(sing)
+    assert len(plans[0].steps) % 2 == 0
