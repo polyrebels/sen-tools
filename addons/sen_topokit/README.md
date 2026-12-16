@@ -2,7 +2,7 @@
 
 Topology tools for Blender. Sidebar › **SEN Tools** › **TopoKit**.
 
-## QuadFlow – Tris to Quads
+## Tris to Quads
 Converts triangles to quads – better than Blender's built-in *Tris to Quads* (Alt+J).
 
 - **Quality scoring** – corner angles, flatness and diagonal balance; concave quads are never built.
@@ -29,15 +29,15 @@ Converts triangles to quads – better than Blender's built-in *Tris to Quads* (
 | Max Strip Length | How many quads a cut may run through |
 | Force All Quads | Remove every triangle, also with long cuts and triangle-shaped quads |
 | Redo Existing Quads | Re-triangulate selected quads first and redo them |
-| Relax | Even out the new quads with FlowRelax |
+| Relax | Even out the new quads with Relax Faces |
 | Relax Iterations | How often the vertices are moved |
 
-## NgonFix – N-gons to Quads
+## N-gons to Quads
 Fills n-gons with clean quads.
 
 - **Four-sided n-gons** get a regular grid.
 - **Round n-gons** such as cylinder caps get a grid in the middle and a ring of quads to the border.
-- Other n-gons are triangulated and solved with QuadFlow.
+- Other n-gons are triangulated and solved with Tris to Quads.
 - Edit Mode: selected faces. Object Mode: all selected meshes.
 
 **Open:** Sidebar › SEN Tools › TopoKit › **N-gons to Quads**, Right-click › **SEN Tools** or **Face › NgonFix: N-gons to Quads**
@@ -49,7 +49,7 @@ Fills n-gons with clean quads.
 | Fix Odd N-gons | Remove the triangle that odd n-gons leave with short cuts |
 | Max Cut Length | How many quads a cut may run through |
 
-## TriFix – Fix Triangles
+## Fix Triangles
 Resolves single triangles in a quad mesh, the way you would by hand. Select one or more triangles in Edit Mode.
 
 - Two triangles close to each other are merged with the quads between them into new quads, without new vertices, where possible.
@@ -57,7 +57,7 @@ Resolves single triangles in a quad mesh, the way you would by hand. Select one 
 - **Variant** in the operator panel switches between all solutions found, sorted from best to worst.
 - On symmetric meshes the mirrored side is fixed the same way.
 
-**Open:** Sidebar › SEN Tools › TopoKit › **Fix Triangles**, Right-click › **SEN Tools**, **Face › TriFix: Fix Triangles** or in MeshInspector next to *Triangles*
+**Open:** Sidebar › SEN Tools › TopoKit › **Fix Triangles**, Right-click › **SEN Tools**, **Face › TriFix: Fix Triangles** or in Inspect next to *Triangles*
 
 | Option | Meaning |
 |---|---|
@@ -67,7 +67,7 @@ Resolves single triangles in a quad mesh, the way you would by hand. Select one 
 | Symmetry X | Do the same on the mirrored side |
 | Relax | Even out the new quads afterwards |
 
-## FlowRelax – Relax Faces
+## Relax Faces
 Evens out uneven quads by sliding vertices along the surface. The shape stays the same.
 
 - Borders, UV seams, material borders, sharp edges and creases stay in place.
@@ -85,7 +85,7 @@ Evens out uneven quads by sliding vertices along the surface. The shape stays th
 | Symmetry X | Keep the result mirror-symmetric on symmetric meshes |
 | Keep UVs and Weights | Move UVs and vertex weights with the vertices. Vertices on UV island borders stay in place |
 
-## MeshInspector
+## Inspect
 Checks the active mesh. Sidebar › SEN Tools › TopoKit › Inspect › **Analyze**.
 
 | Group | Checks |
@@ -94,7 +94,7 @@ Checks the active mesh. Sidebar › SEN Tools › TopoKit › Inspect › **Anal
 | Edges | Poles with 3 or 5+ edges, Open Borders |
 | Problems | Non-manifold Edges, Loose Geometry, Zero-area Faces, Flipped Normals |
 
-The select button next to each row selects these elements in Edit Mode. Next to *Triangles* a button runs TriFix on the selected triangles.
+The select button next to each row selects these elements in Edit Mode. Next to *Triangles* a button runs Fix Triangles on the selected triangles.
 
 ## Requirements
 Blender 4.2 or newer.

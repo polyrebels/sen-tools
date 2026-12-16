@@ -11,7 +11,7 @@ Free Blender add-ons by **PolyRebels**. In Blender: Sidebar (N) › **SEN Tools*
 
 | Add-on | Description | Version |
 |---|---|---|
-| [SEN TopoKit](addons/sen_topokit) | Topology tools: QuadFlow, NgonFix, TriFix, FlowRelax, MeshInspector | 1.4.0 |
+| [SEN TopoKit](addons/sen_topokit) | Topology tools: Tris to Quads, N-gons to Quads, Fix Triangles, Relax Faces, Inspect | 1.4.0 |
 
 ## Installation
 
