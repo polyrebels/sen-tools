@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 PolyRebels
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-QuadFlow (SEN TopoKit module)  —  a smarter replacement for Blender's "Tris to Quads" (Alt+J).
+QuadFlow (SEN QuadFlow module)  —  a smarter replacement for Blender's "Tris to Quads" (Alt+J).
 
 Why it is better than the built-in operator
 -------------------------------------------
@@ -1200,7 +1200,7 @@ def tris_to_quads_bmesh(bm, faces, opts, use_select=False):
 class MESH_OT_sen_quadflow(bpy.types.Operator):
     """Join triangles into quads using quality scoring and matching optimization"""
     bl_idname = "mesh.sen_quadflow"
-    bl_label = "QuadFlow: Tris to Quads"
+    bl_label = "Tris to Quads"
     bl_options = {'REGISTER', 'UNDO'}
 
     max_face_angle: FloatProperty(
@@ -1265,7 +1265,7 @@ class MESH_OT_sen_quadflow(bpy.types.Operator):
         default=False)
     relax: BoolProperty(
         name="Relax",
-        description="Even out the new quads afterwards with FlowRelax. "
+        description="Even out the new quads afterwards with Relax Faces. "
                     "The shape stays the same, UVs and weights move along",
         default=False)
     relax_iterations: IntProperty(
@@ -1382,7 +1382,7 @@ class MESH_OT_sen_quadflow(bpy.types.Operator):
                 ob.data.update()
                 total_q += q
                 total_t += t
-        self.report({'INFO'}, f"QuadFlow: {total_q} triangle pairs resolved, {total_t} triangles left")
+        self.report({'INFO'}, f"Tris to Quads: {total_q} triangle pairs resolved, {total_t} triangles left")
         return {'FINISHED'}
 
 

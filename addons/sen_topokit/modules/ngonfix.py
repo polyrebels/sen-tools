@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 PolyRebels
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""NgonFix (SEN TopoKit module): turn n-gons into quads.
+"""NgonFix (SEN QuadFlow module): turn n-gons into quads.
 
 Strategies, tried in this order for every n-gon:
 1. Grid patch    the n-gon has 4 corners and opposite sides with the same
@@ -349,7 +349,7 @@ def fix_ngons(bm, faces, opts):
 class MESH_OT_sen_ngonfix(bpy.types.Operator):
     """Turn n-gons into quads that follow the surrounding edge flow"""
     bl_idname = "mesh.sen_ngonfix"
-    bl_label = "NgonFix: N-gons to Quads"
+    bl_label = "N-gons to Quads"
     bl_options = {'REGISTER', 'UNDO'}
 
     max_face_angle: FloatProperty(
@@ -424,9 +424,9 @@ class MESH_OT_sen_ngonfix(bpy.types.Operator):
                 total_q += q
                 total_t += t
         if total_n == 0:
-            self.report({'INFO'}, "NgonFix: no n-gons found")
+            self.report({'INFO'}, "N-gons to Quads: no n-gons found")
         else:
-            self.report({'INFO'}, f"NgonFix: {total_n} n-gons converted, {total_t} triangles left")
+            self.report({'INFO'}, f"N-gons to Quads: {total_n} n-gons converted, {total_t} triangles left")
         return {'FINISHED'}
 
 

@@ -2,7 +2,13 @@
 
 All notable changes to SEN Tools. Versions are per add-on.
 
-## SEN TopoKit
+## SEN QuadFlow
+
+### [0.5.0] - 2026-12-16
+- Renamed SEN TopoKit to SEN QuadFlow. Menus, messages and tooltips use the tool names: Tris to Quads, N-gons to Quads, Fix Triangles, Relax Faces, Analyze Mesh.
+- Version restarts below 1.0.0 until all planned tools are in. Blender does not offer this as an update to 1.4.0: remove the old version and install 0.5.0.
+
+## SEN TopoKit (before 0.5.0)
 
 ### [1.4.0] - 2026-12-16
 - Added TriFix: resolves selected triangles in quad meshes (re-split or cut), with variant choice.

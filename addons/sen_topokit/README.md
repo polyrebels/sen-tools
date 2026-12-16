@@ -1,6 +1,6 @@
-# SEN TopoKit
+# SEN QuadFlow
 
-Topology tools for Blender. Sidebar › **SEN Tools** › **TopoKit**.
+Topology tools for Blender. Sidebar › **SEN Tools** › **QuadFlow**.
 
 ## Tris to Quads
 Converts triangles to quads – better than Blender's built-in *Tris to Quads* (Alt+J).
@@ -14,7 +14,7 @@ Converts triangles to quads – better than Blender's built-in *Tris to Quads* (
 - Delimit by seams, sharp edges, materials and UVs.
 - Edit Mode: selected faces. Object Mode: all selected meshes.
 
-**Open:** Sidebar › SEN Tools › TopoKit › **Tris to Quads**, Right-click › **SEN Tools**, **Face › QuadFlow: Tris to Quads** or **Alt+Shift+J**
+**Open:** Sidebar › SEN Tools › QuadFlow › **Tris to Quads**, Right-click › **SEN Tools**, **Face › Tris to Quads** or **Alt+Shift+J**
 
 | Option | Meaning |
 |---|---|
@@ -40,7 +40,7 @@ Fills n-gons with clean quads.
 - Other n-gons are triangulated and solved with Tris to Quads.
 - Edit Mode: selected faces. Object Mode: all selected meshes.
 
-**Open:** Sidebar › SEN Tools › TopoKit › **N-gons to Quads**, Right-click › **SEN Tools** or **Face › NgonFix: N-gons to Quads**
+**Open:** Sidebar › SEN Tools › QuadFlow › **N-gons to Quads**, Right-click › **SEN Tools** or **Face › N-gons to Quads**
 
 | Option | Meaning |
 |---|---|
@@ -57,7 +57,7 @@ Resolves single triangles in a quad mesh, the way you would by hand. Select one 
 - **Variant** in the operator panel switches between all solutions found, sorted from best to worst.
 - On symmetric meshes the mirrored side is fixed the same way.
 
-**Open:** Sidebar › SEN Tools › TopoKit › **Fix Triangles**, Right-click › **SEN Tools**, **Face › TriFix: Fix Triangles** or in Inspect next to *Triangles*
+**Open:** Sidebar › SEN Tools › QuadFlow › **Fix Triangles**, Right-click › **SEN Tools**, **Face › Fix Triangles** or in Inspect next to *Triangles*
 
 | Option | Meaning |
 |---|---|
@@ -74,7 +74,7 @@ Evens out uneven quads by sliding vertices along the surface. The shape stays th
 - UVs and vertex weights move along, so textures and rigs stay in place.
 - Edit Mode: selected faces. Object Mode: all selected meshes.
 
-**Open:** Sidebar › SEN Tools › TopoKit › **Relax Faces**, Right-click › **SEN Tools** or **Face › FlowRelax: Relax Faces**
+**Open:** Sidebar › SEN Tools › QuadFlow › **Relax Faces**, Right-click › **SEN Tools** or **Face › Relax Faces**
 
 | Option | Meaning |
 |---|---|
@@ -86,7 +86,7 @@ Evens out uneven quads by sliding vertices along the surface. The shape stays th
 | Keep UVs and Weights | Move UVs and vertex weights with the vertices. Vertices on UV island borders stay in place |
 
 ## Inspect
-Checks the active mesh. Sidebar › SEN Tools › TopoKit › Inspect › **Analyze**.
+Checks the active mesh. Sidebar › SEN Tools › QuadFlow › Inspect › **Analyze**.
 
 | Group | Checks |
 |---|---|

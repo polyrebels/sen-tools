@@ -103,7 +103,7 @@ def _active_mesh(context):
 class MESH_OT_sen_inspect(bpy.types.Operator):
     """Count triangles, n-gons, poles and mesh errors of the active object"""
     bl_idname = "mesh.sen_inspect"
-    bl_label = "MeshInspector: Analyze"
+    bl_label = "Analyze Mesh"
     bl_options = {'REGISTER'}
 
     @classmethod
@@ -120,7 +120,7 @@ class MESH_OT_sen_inspect(bpy.types.Operator):
             if owned:
                 bm.free()
         problems = sum(counts[k[0]] for k in KINDS if k[2] == "Problems")
-        self.report({'INFO'}, "MeshInspector: %d triangles, %d n-gons, %d problems"
+        self.report({'INFO'}, "Analyze Mesh: %d triangles, %d n-gons, %d problems"
                     % (counts["TRIS"], counts["NGONS"], problems))
         for area in context.screen.areas if context.screen else ():
             if area.type == 'VIEW_3D':
@@ -131,7 +131,7 @@ class MESH_OT_sen_inspect(bpy.types.Operator):
 class MESH_OT_sen_inspect_select(bpy.types.Operator):
     """Select these elements in Edit Mode"""
     bl_idname = "mesh.sen_inspect_select"
-    bl_label = "MeshInspector: Select"
+    bl_label = "Select Mesh Issues"
     bl_options = {'REGISTER', 'UNDO'}
 
     kind: EnumProperty(
@@ -167,7 +167,7 @@ class MESH_OT_sen_inspect_select(bpy.types.Operator):
         if entry is not None and entry["sig"] == _signature(bm):
             entry["counts"][self.kind] = len(found)
         label = next(k[1] for k in KINDS if k[0] == self.kind)
-        self.report({'INFO'}, "MeshInspector: %d %s selected" % (len(found), label))
+        self.report({'INFO'}, "Analyze Mesh: %d %s selected" % (len(found), label))
         return {'FINISHED'}
 
 

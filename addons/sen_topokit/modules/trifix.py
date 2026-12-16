@@ -313,7 +313,7 @@ def fix_triangles(bm, tris, opts):
 class MESH_OT_sen_trifix(bpy.types.Operator):
     """Resolve the selected triangles. Choose between several variants"""
     bl_idname = "mesh.sen_trifix"
-    bl_label = "TriFix: Fix Triangles"
+    bl_label = "Fix Triangles"
     bl_options = {'REGISTER', 'UNDO'}
 
     variant: IntProperty(
@@ -334,7 +334,7 @@ class MESH_OT_sen_trifix(bpy.types.Operator):
         default=True)
     relax: BoolProperty(
         name="Relax",
-        description="Even out the new quads and their neighbours with FlowRelax",
+        description="Even out the new quads and their neighbours with Relax Faces",
         default=True)
 
     _variants = 0
@@ -370,7 +370,7 @@ class MESH_OT_sen_trifix(bpy.types.Operator):
         bm = bmesh.from_edit_mesh(me)
         tris = [f for f in bm.faces if f.select and len(f.verts) == 3]
         if not tris:
-            self.report({'WARNING'}, "TriFix: select one or more triangles")
+            self.report({'WARNING'}, "Fix Triangles: select one or more triangles")
             return {'CANCELLED'}
         active = bm.faces.active
         if active in tris:
@@ -392,10 +392,10 @@ class MESH_OT_sen_trifix(bpy.types.Operator):
         bmesh.update_edit_mesh(me, loop_triangles=True, destructive=True)
         left = sum(1 for f in bm.faces if len(f.verts) == 3)
         if fixed == 0:
-            self.report({'WARNING'}, "TriFix: no solution found, try a longer cut")
+            self.report({'WARNING'}, "Fix Triangles: no solution found, try a longer cut")
         else:
             shown = min(self.variant, max(variants - 1, 0))
-            self.report({'INFO'}, f"TriFix: variant {shown} of {variants}, "
+            self.report({'INFO'}, f"Fix Triangles: variant {shown} of {variants}, "
                                   f"{fixed} triangles fixed, {left} left in the mesh")
         return {'FINISHED'}
 

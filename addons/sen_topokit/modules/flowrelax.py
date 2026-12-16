@@ -209,7 +209,7 @@ def default_opts(**kw):
 class MESH_OT_sen_flowrelax(bpy.types.Operator):
     """Even out the faces by sliding vertices along the surface. The shape stays the same"""
     bl_idname = "mesh.sen_flowrelax"
-    bl_label = "FlowRelax: Relax Faces"
+    bl_label = "Relax Faces"
     bl_options = {'REGISTER', 'UNDO'}
 
     iterations: IntProperty(
@@ -267,7 +267,7 @@ class MESH_OT_sen_flowrelax(bpy.types.Operator):
                 bm.to_mesh(ob.data)
                 bm.free()
                 ob.data.update()
-        self.report({'INFO'}, f"FlowRelax: {total} vertices relaxed")
+        self.report({'INFO'}, f"Relax Faces: {total} vertices relaxed")
         return {'FINISHED'}
 
 

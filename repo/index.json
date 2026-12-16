@@ -6,9 +6,9 @@
     {
       "schema_version": "1.0.0",
       "id": "sen_topokit",
-      "name": "SEN TopoKit",
+      "name": "SEN QuadFlow",
       "tagline": "Topology tools: quads from tris and n-gons, mesh checks",
-      "version": "1.4.0",
+      "version": "0.5.0",
       "type": "add-on",
       "maintainer": "PolyRebels",
       "license": [
@@ -23,9 +23,9 @@
         "Mesh",
         "Modeling"
       ],
-      "archive_url": "./sen_topokit-1.4.0.zip",
-      "archive_size": 32710,
-      "archive_hash": "sha256:7e69ed3afd7fd9040902f031953fad95e0fa87a3de2dce4fa63ed13b0f4b028c"
+      "archive_url": "./sen_topokit-0.5.0.zip",
+      "archive_size": 32707,
+      "archive_hash": "sha256:d142cdd6cd9c420bfb78e8784b98c0d4879cac7452235cacec2666ee3fcc2772"
     }
   ]
 }

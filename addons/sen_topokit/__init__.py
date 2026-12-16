@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 PolyRebels
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""SEN TopoKit: topology tools for Blender by PolyRebels."""
+"""SEN QuadFlow: topology tools for Blender by PolyRebels."""
 
 bl_info = {
-    "name": "SEN TopoKit",
+    "name": "SEN QuadFlow",
     "author": "PolyRebels",
-    "version": (1, 4, 0),
+    "version": (0, 5, 0),
     "blender": (4, 2, 0),
-    "location": "View3D > Sidebar > SEN Tools > TopoKit",
+    "location": "View3D > Sidebar > SEN Tools > QuadFlow",
     "description": "Topology tools: QuadFlow, NgonFix, TriFix, FlowRelax and MeshInspector",
     "category": "Mesh",
     "doc_url": "https://github.com/polyrebels/SEN-Tools/tree/main/addons/sen_topokit",
@@ -69,7 +69,7 @@ class SEN_TOPOKIT_PT_inspect(_TopoKitPanel, bpy.types.Panel):
 # ---------------------------------------------------------------------------
 
 def _context_menu(layout, context):
-    layout.label(text="TopoKit")
+    layout.label(text="QuadFlow")
     layout.operator(quadflow.MESH_OT_sen_quadflow.bl_idname, text="Tris to Quads", icon='MOD_REMESH')
     layout.operator(ngonfix.MESH_OT_sen_ngonfix.bl_idname, text="N-gons to Quads", icon='MESH_GRID')
     if context.mode == 'EDIT_MESH':
@@ -96,7 +96,7 @@ def register():
             bpy.utils.register_class(cls)
     for cls in _classes:
         bpy.utils.register_class(cls)
-    sen_hub.register_tool(TOOL_ID, "TopoKit", icon='MESH_GRID', order=10, menu=_context_menu)
+    sen_hub.register_tool(TOOL_ID, "QuadFlow", icon='MESH_GRID', order=10, menu=_context_menu)
     bpy.types.VIEW3D_MT_edit_mesh_faces.append(_face_menu)
     bpy.types.VIEW3D_MT_object.append(_face_menu)
     kc = bpy.context.window_manager.keyconfigs.addon
