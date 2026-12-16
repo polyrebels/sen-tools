@@ -1,0 +1,31 @@
+{
+  "version": "v1",
+  "blocklist": [],
+  "assetlib_auth_method": "PER_LIBRARY",
+  "data": [
+    {
+      "schema_version": "1.0.0",
+      "id": "sen_quadflow",
+      "name": "SEN QuadFlow",
+      "tagline": "Better tris to quads with edge flow and no leftover triangles",
+      "version": "1.0.0",
+      "type": "add-on",
+      "maintainer": "PolyRebels",
+      "license": [
+        "SPDX:GPL-3.0-or-later"
+      ],
+      "blender_version_min": "4.2.0",
+      "website": "https://github.com/polyrebels/SEN-Tools",
+      "copyright": [
+        "2026 PolyRebels"
+      ],
+      "tags": [
+        "Mesh",
+        "Modeling"
+      ],
+      "archive_url": "./sen_quadflow-1.0.0.zip",
+      "archive_size": 12143,
+      "archive_hash": "sha256:7a8dd0f18bb091caaa639fb2e7fb5f33d1f51e6215e92fd01bd7bbd2465dff06"
+    }
+  ]
+}
