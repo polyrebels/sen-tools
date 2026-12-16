@@ -4,7 +4,7 @@ All notable changes to SEN Tools. Versions are per add-on.
 
 ## SEN QuadFlow
 
-### [Unreleased]
+### [0.6.0] - 2026-12-16
 - Added Move Pole and Cancel Pole Pairs.
 - Links point to the repository sen-tools.
 

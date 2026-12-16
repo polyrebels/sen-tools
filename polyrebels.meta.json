@@ -10,7 +10,7 @@
     "family": "SEN"
   },
   "version": null,
-  "versions": {"sen_topokit": "0.5.0"},
+  "versions": {"sen_topokit": "0.6.0"},
   "status": "released",
   "editions": ["free"],
   "license": {

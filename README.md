@@ -11,7 +11,7 @@ Free Blender add-ons by **PolyRebels**
 
 | Add-on | Description | Version |
 |---|---|---|
-| [SEN QuadFlow](addons/sen_topokit) | Topology tools: Tris to Quads, N-gons to Quads, Fix Triangles, Relax Faces, Inspect | 0.5.0 |
+| [SEN QuadFlow](addons/sen_topokit) | Topology tools: Tris to Quads, N-gons to Quads, Fix Triangles, Move Pole, Cancel Pole Pairs, Relax Faces, Inspect | 0.6.0 |
 
 ## Installation
 
@@ -23,7 +23,7 @@ Free Blender add-ons by **PolyRebels**
 5. Install the add-ons from the list. Blender shows new versions at startup, install them with **Update**.
 
 ### Option B – Download the zip
-1. Download: [SEN QuadFlow 0.5.0](https://github.com/polyrebels/sen-tools/raw/main/repo/sen_topokit-0.5.0.zip)
+1. Download: [SEN QuadFlow 0.6.0](https://github.com/polyrebels/sen-tools/raw/main/repo/sen_topokit-0.6.0.zip)
 2. Blender › **Edit › Preferences › Add-ons › ▾ › Install from Disk…**
 
 ## License

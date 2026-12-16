@@ -5,7 +5,7 @@
 bl_info = {
     "name": "SEN QuadFlow",
     "author": "PolyRebels",
-    "version": (0, 5, 0),
+    "version": (0, 6, 0),
     "blender": (4, 2, 0),
     "location": "View3D > Sidebar > SEN Tools > QuadFlow",
     "description": "Topology tools: tris and n-gons to quads, fix triangles, move poles, relax faces, mesh checks",
