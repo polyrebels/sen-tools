@@ -260,6 +260,83 @@ bm = edit_bm(ob)
 same = sorted(tuple(sorted(v.index for v in f.verts)) for f in bm.faces) == key
 check("selection errors cancel", r1 == r2 == r3 == {'CANCELLED'} and same and len(bm.faces) == nf, f"{r1} {r2} {r3}")
 
+# 9. vertex indices out of date (after other edits) still find the right pole
+ob = new_object("dirty", single_pole)
+bm = edit_bm(ob)
+pole = poles(bm)[0]
+step = Vector((0, -4, 0)) if pole.co.y > 0 else Vector((0, 4, 0))
+target = min(bm.verts, key=lambda v: (v.co - (pole.co + step)).length)
+pco, tco = pole.co.copy(), target.co.copy()
+select_only(bm, [pole], active=target)
+for v in bm.verts:
+    v.index = 0
+r, dt = run(ob, bpy.ops.mesh.sen_polemove, symmetry=False)
+bm = edit_bm(ob)
+p = min(bm.verts, key=lambda v: (v.co - pco).length)
+t = min(bm.verts, key=lambda v: (v.co - tco).length)
+check("dirty indices", r == {'FINISHED'} and len(t.link_edges) == 3 and len(p.link_edges) == 4,
+      f"{r}, pole {len(p.link_edges)}, target {len(t.link_edges)}")
+
+
+# 10. Move Pole with Symmetry X on a mesh wider than the search region
+def wide_sym(bm):
+    bmesh.ops.create_grid(bm, x_segments=40, y_segments=40, size=20)
+    for e in list(bm.edges):
+        if e.is_boundary:
+            continue
+        mid = (e.verts[0].co + e.verts[1].co) / 2
+        if mid.x > -16 or mid.y < 16:
+            continue
+        c = bm.copy()
+        ce = next(x for x in c.edges if {v.index for v in x.verts} == {v.index for v in e.verts})
+        r = bmesh.ops.rotate_edges(c, edges=[ce], use_ccw=True)
+        ok = r["edges"] and len(poles(c)) == 1
+        c.free()
+        if not ok:
+            continue
+        a, b = (v.co.copy() for v in e.verts)
+        bmesh.ops.rotate_edges(bm, edges=[e], use_ccw=True)
+        ma, mb = Vector((-a.x, a.y, 0)), Vector((-b.x, b.y, 0))
+        me = next(x for x in bm.edges if {tuple(round(c, 3) for c in v.co) for v in x.verts}
+                  == {tuple(round(c, 3) for c in ma), tuple(round(c, 3) for c in mb)})
+        for ccw in (False, True):
+            c = bm.copy()
+            ce = next(x for x in c.edges if {v.index for v in x.verts} == {v.index for v in me.verts})
+            bmesh.ops.rotate_edges(c, edges=[ce], use_ccw=ccw)
+            ok = symmetry(c)[1] == 1.0 and len(poles(c)) == 2
+            c.free()
+            if ok:
+                bmesh.ops.rotate_edges(bm, edges=[me], use_ccw=ccw)
+                return
+    raise AssertionError("no mirrored single poles")
+
+
+ob = new_object("widesym", wide_sym)
+bm = edit_bm(ob)
+pole = min(poles(bm), key=lambda v: v.co.x)
+target = min(bm.verts, key=lambda v: (v.co - (pole.co + Vector((4, 0, 0)))).length)
+select_only(bm, [pole], active=target)
+_v, f0 = symmetry(bm)
+r, dt = run(ob, bpy.ops.mesh.sen_polemove)
+bm = edit_bm(ob)
+_v, f1 = symmetry(bm)
+check("move with symmetry far apart", r == {'FINISHED'} and f0 == 1.0 and f1 == 1.0 and len(poles(bm)) == 2,
+      f"{r}, faces {f0:.3f} -> {f1:.3f}, poles {len(poles(bm))}, {dt:.2f}s")
+
+# 11. UV island borders without a seam are never rotated
+ob = new_object("uvsplit", lambda bm: grid(bm, uvs=True))
+bm = edit_bm(ob)
+uv = bm.loops.layers.uv.active
+for f in bm.faces:
+    if f.calc_center_median().x > 0:
+        for loop in f.loops:
+            loop[uv].uv.x += 2.0
+from sen_topokit.modules import polemover as pm_mod  # noqa: E402
+state, _pos, verts = pm_mod.build_state(bm, list(bm.verts), 3)
+split = [frozenset(v.index for v in e.verts) for e in bm.edges
+         if abs(e.verts[0].co.x) < 1e-6 and abs(e.verts[1].co.x) < 1e-6 and not e.is_boundary]
+check("uv split edges locked", split and all(e in state.locked for e in split), f"{len(split)} split edges")
+
 # 8. icons in the UI exist
 icons = bpy.types.UILayout.bl_rna.functions["operator"].parameters["icon"].enum_items.keys()
 from sen_topokit.modules import polemover  # noqa: E402

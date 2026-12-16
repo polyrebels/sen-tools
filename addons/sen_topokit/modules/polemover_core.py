@@ -16,11 +16,13 @@ def _canon(face):
 class QuadState:
     """Quads of a region. Edges with one region face and locked edges never rotate."""
 
-    __slots__ = ("faces", "fixed_valence", "border", "locked", "edge_faces", "vert_edges", "_next")
+    __slots__ = ("faces", "fixed_valence", "border", "locked", "outer", "edge_faces", "vert_edges", "_next")
 
     @classmethod
-    def from_faces(cls, faces, fixed_valence, border, locked):
+    def from_faces(cls, faces, fixed_valence, border, locked, outer=frozenset()):
+        """outer: edges outside the region between region vertices; never created twice."""
         s = cls()
+        s.outer = outer
         s.faces = dict(faces)
         s.fixed_valence = fixed_valence
         s.border = border
@@ -42,6 +44,7 @@ class QuadState:
         s.fixed_valence = self.fixed_valence
         s.border = self.border
         s.locked = self.locked
+        s.outer = self.outer
         s.edge_faces = {e: list(f) for e, f in self.edge_faces.items()}
         s.vert_edges = {v: set(es) for v, es in self.vert_edges.items()}
         s._next = self._next
@@ -101,7 +104,7 @@ class QuadState:
         h, fids = hx
         i = 1 if ccw else 2
         c, d = h[i], h[(i + 3) % 6]
-        if c == d or _edge(c, d) in self.edge_faces:
+        if c == d or _edge(c, d) in self.edge_faces or _edge(c, d) in self.outer:
             return None
         for v in (a, b):
             if self.valence(v) - 1 < self._min_valence(v):

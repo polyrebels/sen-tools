@@ -257,3 +257,16 @@ def test_move_single_pole_near_border():
         assert plans, (dx, dy)
         end = plans[0].state
         assert end.charge(target) == q and end.charge(pole) == 0 and len(end.singular()) == 1
+
+
+def test_rotation_rejects_diagonal_existing_outside_region():
+    # the new diagonal already exists as an edge outside the region (e.g. through a hidden face)
+    n = 12
+    s, _ = grid_state(n)
+    pv = s.preview(vid(n, 6, 6), vid(n, 7, 6), True)
+    c, d = pv[3]
+    faces, _pos = grid(n)
+    border = frozenset(vid(n, x, y) for y in range(n + 1) for x in range(n + 1) if x in (0, n) or y in (0, n))
+    s2 = core.QuadState.from_faces(faces, {}, border, frozenset(), outer=frozenset({frozenset((c, d))}))
+    assert s2.preview(vid(n, 6, 6), vid(n, 7, 6), True) is None
+    assert s2.rotate(vid(n, 6, 6), vid(n, 7, 6), True) is None
