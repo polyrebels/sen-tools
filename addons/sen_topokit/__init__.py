@@ -1,0 +1,98 @@
+# SPDX-FileCopyrightText: 2026 PolyRebels
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""SEN TopoKit: topology tools for Blender by PolyRebels."""
+
+bl_info = {
+    "name": "SEN TopoKit",
+    "author": "PolyRebels",
+    "version": (1, 0, 0),
+    "blender": (4, 2, 0),
+    "location": "View3D > Sidebar > SEN Tools > TopoKit",
+    "description": "Topology tools: QuadFlow tris to quads with edge flow",
+    "category": "Mesh",
+    "doc_url": "https://github.com/polyrebels/SEN-Tools/tree/main/addons/sen_topokit",
+    "tracker_url": "https://github.com/polyrebels/SEN-Tools/issues",
+}
+
+import bpy
+
+from . import sen_hub
+from .modules import quadflow
+
+TOOL_ID = "topokit"
+
+_MODULES = (quadflow,)
+
+
+# ---------------------------------------------------------------------------
+# Sidebar
+# ---------------------------------------------------------------------------
+
+class _TopoKitPanel:
+    bl_space_type = 'VIEW_3D'
+    bl_region_type = 'UI'
+    bl_category = sen_hub.CATEGORY
+
+    @classmethod
+    def poll(cls, context):
+        return (sen_hub.is_active(context, TOOL_ID)
+                and context.mode in {'EDIT_MESH', 'OBJECT'})
+
+
+class SEN_TOPOKIT_PT_convert(_TopoKitPanel, bpy.types.Panel):
+    bl_label = "Convert"
+    bl_order = 10
+
+    def draw(self, context):
+        col = self.layout.column(align=True)
+        col.scale_y = 1.4
+        col.operator(quadflow.MESH_OT_sen_quadflow.bl_idname, text="Tris to Quads", icon='MOD_REMESH')
+        if context.mode == 'OBJECT':
+            self.layout.label(text="Converts all selected meshes", icon='INFO')
+
+
+# ---------------------------------------------------------------------------
+# Menus and shortcuts
+# ---------------------------------------------------------------------------
+
+def _context_menu(layout, context):
+    layout.label(text="TopoKit")
+    layout.operator(quadflow.MESH_OT_sen_quadflow.bl_idname, text="Tris to Quads", icon='MOD_REMESH')
+
+
+def _face_menu(self, context):
+    self.layout.operator(quadflow.MESH_OT_sen_quadflow.bl_idname, icon='MOD_REMESH')
+
+
+_classes = (SEN_TOPOKIT_PT_convert,)
+_keymaps = []
+
+
+def register():
+    for module in _MODULES:
+        for cls in module.classes:
+            bpy.utils.register_class(cls)
+    for cls in _classes:
+        bpy.utils.register_class(cls)
+    sen_hub.register_tool(TOOL_ID, "TopoKit", icon='MESH_GRID', order=10, menu=_context_menu)
+    bpy.types.VIEW3D_MT_edit_mesh_faces.append(_face_menu)
+    bpy.types.VIEW3D_MT_object.append(_face_menu)
+    kc = bpy.context.window_manager.keyconfigs.addon
+    if kc:
+        km = kc.keymaps.new(name="Mesh", space_type='EMPTY')
+        kmi = km.keymap_items.new(quadflow.MESH_OT_sen_quadflow.bl_idname, 'J', 'PRESS', alt=True, shift=True)
+        _keymaps.append((km, kmi))
+
+
+def unregister():
+    for km, kmi in _keymaps:
+        km.keymap_items.remove(kmi)
+    _keymaps.clear()
+    bpy.types.VIEW3D_MT_object.remove(_face_menu)
+    bpy.types.VIEW3D_MT_edit_mesh_faces.remove(_face_menu)
+    sen_hub.unregister_tool(TOOL_ID)
+    for cls in reversed(_classes):
+        bpy.utils.unregister_class(cls)
+    for module in reversed(_MODULES):
+        for cls in reversed(module.classes):
+            bpy.utils.unregister_class(cls)

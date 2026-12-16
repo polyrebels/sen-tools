@@ -1,10 +1,10 @@
 # SEN Tools
 
-Free Blender add-ons by **PolyRebels**.
+Free Blender add-ons by **PolyRebels**. In Blender: Sidebar (N) › **SEN Tools**.
 
 | Add-on | Description | Version |
 |---|---|---|
-| [SEN QuadFlow](addons/sen_quadflow) | Better tris to quads: quality scoring, edge flow, no leftover triangles | 1.0.0 |
+| [SEN TopoKit](addons/sen_topokit) | Topology tools: QuadFlow tris to quads with edge flow | 1.0.0 |
 
 ## Installation
 
@@ -15,7 +15,7 @@ Free Blender add-ons by **PolyRebels**.
 4. Install the add-ons from the list. Blender notifies you about updates.
 
 ### Option B – Download the zip
-1. Download: [SEN QuadFlow 1.0.0](https://github.com/polyrebels/SEN-Tools/raw/main/repo/sen_quadflow-1.0.0.zip)
+1. Download: [SEN TopoKit 1.0.0](https://github.com/polyrebels/SEN-Tools/raw/main/repo/sen_topokit-1.0.0.zip)
 2. Blender › **Edit › Preferences › Add-ons › ▾ › Install from Disk…**
 
 ## License

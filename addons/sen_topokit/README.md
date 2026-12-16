@@ -1,20 +1,18 @@
-# SEN QuadFlow
+# SEN TopoKit
 
+Topology tools for Blender. Sidebar › **SEN Tools** › **TopoKit**.
+
+## QuadFlow – Tris to Quads
 Converts triangles to quads – better than Blender's built-in *Tris to Quads* (Alt+J).
 
-## Features
 - **Quality scoring** – corner angles, flatness and diagonal balance; concave quads are never built.
-- **Matching optimization** – lone triangles are rescued by re-pairing neighbours, so far fewer triangles are left.
-- **Edge Flow** – quads grow from clean areas and continue the existing edge lines (no diamond patches on triangulated quad meshes).
-- **No leftover triangles** – remaining triangles are resolved with short strip cuts (like a partial loop cut).
+- **Matching optimization** – lone triangles are rescued by re-pairing neighbours.
+- **Edge Flow** – quads continue the existing edge lines, no diamond patches on triangulated quad meshes.
+- **No leftover triangles** – remaining triangles are resolved with short strip cuts.
 - Delimit by seams, sharp edges, materials and UVs.
-- Works in Edit Mode (selected faces) and Object Mode (all selected meshes).
+- Edit Mode: selected faces. Object Mode: all selected meshes.
 
-## Usage
-- Edit Mode: **Right-click › SEN QuadFlow**, **Face › SEN QuadFlow** or **Alt+Shift+J**
-- Object Mode: **Right-click › SEN QuadFlow** or **Object › SEN QuadFlow**
-
-Options in the redo panel (bottom left):
+**Open:** Sidebar › SEN Tools › TopoKit › **Tris to Quads**, Right-click › **SEN Tools**, **Face › QuadFlow: Tris to Quads** or **Alt+Shift+J**
 
 | Option | Meaning |
 |---|---|

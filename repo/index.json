@@ -5,9 +5,9 @@
   "data": [
     {
       "schema_version": "1.0.0",
-      "id": "sen_quadflow",
-      "name": "SEN QuadFlow",
-      "tagline": "Better tris to quads with edge flow and no leftover triangles",
+      "id": "sen_topokit",
+      "name": "SEN TopoKit",
+      "tagline": "Topology tools: tris to quads with edge flow and more",
       "version": "1.0.0",
       "type": "add-on",
       "maintainer": "PolyRebels",
@@ -23,9 +23,9 @@
         "Mesh",
         "Modeling"
       ],
-      "archive_url": "./sen_quadflow-1.0.0.zip",
-      "archive_size": 12143,
-      "archive_hash": "sha256:7a8dd0f18bb091caaa639fb2e7fb5f33d1f51e6215e92fd01bd7bbd2465dff06"
+      "archive_url": "./sen_topokit-1.0.0.zip",
+      "archive_size": 14894,
+      "archive_hash": "sha256:d00e794d44322a496a3ba321b5a60b202edb45b2f561f17b39a3d17504fc2605"
     }
   ]
 }

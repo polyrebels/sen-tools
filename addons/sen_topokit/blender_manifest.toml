@@ -1,9 +1,9 @@
 schema_version = "1.0.0"
 
-id = "sen_quadflow"
+id = "sen_topokit"
 version = "1.0.0"
-name = "SEN QuadFlow"
-tagline = "Better tris to quads with edge flow and no leftover triangles"
+name = "SEN TopoKit"
+tagline = "Topology tools: tris to quads with edge flow and more"
 maintainer = "PolyRebels"
 website = "https://github.com/polyrebels/SEN-Tools"
 type = "add-on"

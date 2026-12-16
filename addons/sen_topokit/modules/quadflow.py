@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 PolyRebels
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-SEN QuadFlow  —  a smarter replacement for Blender's "Tris to Quads" (Alt+J).
+QuadFlow (SEN TopoKit module)  —  a smarter replacement for Blender's "Tris to Quads" (Alt+J).
 
 Why it is better than the built-in operator
 -------------------------------------------
@@ -9,7 +9,7 @@ Blender's built-in operator joins triangle pairs greedily: it takes the "best"
 pair, joins it, and never looks back. That leaves many lonely triangles
 scattered across the mesh, and it happily builds skewed / bow-tie quads.
 
-This add-on treats the problem as a *matching* problem on the triangle graph:
+This module treats the problem as a *matching* problem on the triangle graph:
 
 1. Scoring      Every possible triangle pair is scored by real quad quality:
                 corner angles close to 90°, flatness, diagonal balance.
@@ -27,18 +27,6 @@ Additional extras: delimit by seams, sharp edges, materials and UVs, works in
 Edit Mode (selected faces) and Object Mode (all selected mesh objects), and can
 optionally re-triangulate existing quads first to redo a bad quad layout.
 """
-
-bl_info = {
-    "name": "SEN QuadFlow",
-    "author": "PolyRebels",
-    "version": (1, 0, 0),
-    "blender": (3, 6, 0),
-    "location": "Edit Mode > Face / Right-click menu > SEN QuadFlow (Alt+Shift+J)",
-    "description": "Better tris-to-quads conversion using quality scoring and matching optimization",
-    "category": "Mesh",
-    "doc_url": "https://github.com/polyrebels/SEN-Tools/tree/main/addons/sen_quadflow",
-    "tracker_url": "https://github.com/polyrebels/SEN-Tools/issues",
-}
 
 import math
 from collections import deque
@@ -973,7 +961,7 @@ def tris_to_quads_bmesh(bm, faces, opts, use_select=False):
 class MESH_OT_sen_quadflow(bpy.types.Operator):
     """Join triangles into quads using quality scoring and matching optimization"""
     bl_idname = "mesh.sen_quadflow"
-    bl_label = "SEN QuadFlow"
+    bl_label = "QuadFlow: Tris to Quads"
     bl_options = {'REGISTER', 'UNDO'}
 
     max_face_angle: FloatProperty(
@@ -1118,46 +1106,8 @@ class MESH_OT_sen_quadflow(bpy.types.Operator):
                 ob.data.update()
                 total_q += q
                 total_t += t
-        self.report({'INFO'}, f"SEN QuadFlow: {total_q} triangle pairs resolved, {total_t} triangles left")
+        self.report({'INFO'}, f"QuadFlow: {total_q} triangle pairs resolved, {total_t} triangles left")
         return {'FINISHED'}
 
 
-def _context_menu(self, context):
-    layout = self.layout
-    layout.separator()
-    layout.operator(MESH_OT_sen_quadflow.bl_idname, icon='MOD_REMESH')
-
-
-def _menu(self, context):
-    self.layout.operator(MESH_OT_sen_quadflow.bl_idname, icon='MOD_REMESH')
-
-
-_keymaps = []
-
-
-def register():
-    bpy.utils.register_class(MESH_OT_sen_quadflow)
-    bpy.types.VIEW3D_MT_edit_mesh_faces.append(_menu)
-    bpy.types.VIEW3D_MT_object.append(_menu)
-    bpy.types.VIEW3D_MT_edit_mesh_context_menu.append(_context_menu)
-    bpy.types.VIEW3D_MT_object_context_menu.append(_context_menu)
-    kc = bpy.context.window_manager.keyconfigs.addon
-    if kc:
-        km = kc.keymaps.new(name="Mesh", space_type='EMPTY')
-        kmi = km.keymap_items.new(MESH_OT_sen_quadflow.bl_idname, 'J', 'PRESS', alt=True, shift=True)
-        _keymaps.append((km, kmi))
-
-
-def unregister():
-    for km, kmi in _keymaps:
-        km.keymap_items.remove(kmi)
-    _keymaps.clear()
-    bpy.types.VIEW3D_MT_object_context_menu.remove(_context_menu)
-    bpy.types.VIEW3D_MT_edit_mesh_context_menu.remove(_context_menu)
-    bpy.types.VIEW3D_MT_object.remove(_menu)
-    bpy.types.VIEW3D_MT_edit_mesh_faces.remove(_menu)
-    bpy.utils.unregister_class(MESH_OT_sen_quadflow)
-
-
-if __name__ == "__main__":
-    register()
+classes = (MESH_OT_sen_quadflow,)
