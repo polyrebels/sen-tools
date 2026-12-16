@@ -149,7 +149,7 @@ Erlaubte Ordner in der Wurzel: `addon core protocol assets tests test-scenes too
 
 **Nicht in der Repo-Wurzel:** `.blend`, `.fbx`, `.exe`, `.zip`, `.7z`, `.msi`, `.cmd`, `.bat` und `.json` außer `polyrebels.meta.json` und `CMakePresets.json`. Arbeitsdateien gehören nach `PolyRebels/Arbeit/<slug>/`, Fremdsoftware nach `PolyRebels/Tools/`, Starter-Skripte nach `tools/`.
 
-**Ausnahme Sammel-Repo für freie Add-ons** (SEN Tools, GitHub `polyrebels/SEN-Tools`): Statt `addon/<addon_id>/` liegt jedes Add-on unter `addons/<addon_id>/`, und `repo/` enthält die gebauten Zips mit `index.json` und `index.html`, die Blender als Extension-Repository direkt von GitHub liest. Beide Ordner sind dort Pflicht; `addon/` entfällt. Alles andere aus diesem Abschnitt gilt unverändert. Repo-Name und `repo/` nie ändern: Die Extension-URL der Nutzer hängt daran.
+**Ausnahme Sammel-Repo für freie Add-ons** (SEN Tools, GitHub `polyrebels/sen-tools`): Statt `addon/<addon_id>/` liegt jedes Add-on unter `addons/<addon_id>/`, und `repo/` enthält die gebauten Zips mit `index.json` und `index.html`, die Blender als Extension-Repository direkt von GitHub liest. Beide Ordner sind dort Pflicht; `addon/` entfällt. Alles andere aus diesem Abschnitt gilt unverändert. `repo/` nie verschieben und den Repo-Namen nicht ändern: Die Extension-URL der Nutzer hängt daran (die Umbenennung `SEN-Tools` → `sen-tools` am 2026-12-16 war nur Groß-/Kleinschreibung, beide raw-URLs funktionieren).
 
 Prüfung: `python "Brain/tools/check_struktur.py"`.
 
