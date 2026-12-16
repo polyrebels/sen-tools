@@ -1,0 +1,33 @@
+{
+  "meta_version": 1,
+  "company": "PolyRebels",
+  "product": {
+    "slug": "sen-tools",
+    "name": "SEN Tools",
+    "addon_id": null,
+    "addons": ["sen_topokit"],
+    "prefix": "SEN",
+    "family": "SEN"
+  },
+  "version": null,
+  "versions": {"sen_topokit": "1.4.0"},
+  "status": "released",
+  "editions": ["free"],
+  "license": {
+    "addon": "GPL-3.0-or-later",
+    "core": null
+  },
+  "compatibility": {
+    "blender_min": "4.2.0",
+    "blender_tested": ["5.2", "5.3"],
+    "platforms": ["windows", "linux", "macos"]
+  },
+  "data_model": null,
+  "protocol_version": null,
+  "links": {
+    "repository": "https://github.com/polyrebels/SEN-Tools",
+    "extension_index": "https://raw.githubusercontent.com/polyrebels/SEN-Tools/main/repo/index.json"
+  },
+  "author": "PolyRebels",
+  "copyright": "© 2026 PolyRebels"
+}

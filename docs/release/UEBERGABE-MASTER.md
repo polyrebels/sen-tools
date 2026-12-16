@@ -25,7 +25,7 @@ SEN TopoKit enthält diese Module (`addons/sen_topokit/modules/`):
 | FlowRelax | `mesh.sen_flowrelax` | Entspannt Quads entlang der Originaloberfläche. Kanten, Seams, UV-Grenzen und Materialgrenzen bleiben fest, UVs und Weights werden übertragen. |
 | MeshInspector | `mesh.sen_inspect`, `mesh.sen_inspect_select` | Zählt Dreiecke, N-Gons, Poles, offene Ränder, Non-manifold-Kanten, lose Geometrie, Flächen ohne Fläche und gedrehte Normalen, und wählt sie aus. |
 
-Den Ablauf der Algorithmen im Detail beschreibt `docs/brain/SEN-Tools.md`. Diese Datei gehört in den Brain-Vault; die Kopie hier ist der Stand vom Übergabetag.
+Den Ablauf der Algorithmen im Detail beschreibt das Brain: `Brain/SEN/10 Produkte/SEN Tools/Wissen.md`.
 
 Versionsgeschichte: 1.0.0 (nur QuadFlow) → 1.1.0 (+NgonFix, MeshInspector) → 1.2.0 (+FlowRelax) → 1.3.0 (Linien, Symmetrie) → 1.4.0 (+TriFix).
 Vorgänger war das einzelne Add-on SEN QuadFlow. Es wurde entfernt und durch TopoKit ersetzt.
@@ -43,9 +43,9 @@ repo/                     GEBAUTE Ausgabe: <id>-<version>.zip, index.json, index
 tools/build.py            baut alle Add-ons nach repo/ und erzeugt index.json/index.html
 tools/check.py            prüft, ob repo/ genau zum Quellcode passt
 tools/blender_ext.py      Extension-Werkzeug aus Blender, unverändert kopiert
-tests/                    Test- und Bench-Skripte mit dem bpy-Modul
+tests/blender/topokit/    Test- und Bench-Skripte mit dem bpy-Modul
 docs/release/             Übergabe, Release-Notizen
-docs/brain/               Wissensstand für den Brain-Vault
+docs/…                    Ordner nach STANDARDS §4.4
 .github/workflows/        CI (build.yml)
 CLAUDE.md                 Kurzregeln für Agents
 ```
@@ -70,7 +70,7 @@ CLAUDE.md                 Kurzregeln für Agents
 4. Prüfen:
    ```
    python tools/check.py
-   python tests/run.py
+   python tests/blender/topokit/run.py
    ```
    `check.py` muss "OK" melden, `run.py` "RESULT OK". Den Test mit Blender 5.2 laufen lassen, siehe Abschnitt 5.
 5. Committen und pushen:
@@ -100,11 +100,11 @@ Tests. `run.py` startet jedes Skript mit einem leeren, temporären Blender-Benut
 
 | Befehl | Was |
 |---|---|
-| `python tests/run.py` | Smoke-Test: installiert die gebaute Extension aus `repo/` über ein lokales Extension-Repo. Ruft jeden Operator auf Suzanne bzw. einem N-Gon auf, prüft Zeichnen der Panels und sauberes Deaktivieren. Muss mit `RESULT OK` enden. |
-| `python tests/run.py bench_quadflow.py` | QuadFlow gegen Blenders Tris to Quads auf vier synthetischen Meshes. Optional Varianten: `"[('a', {'lines': 0.0}), ('b', {})]"` |
-| `python tests/run.py run_model.py in.obj out.blend "{'relax': True}"` | QuadFlow auf einem OBJ, gibt Dreiecke, irreguläre Punkte, schlechte Quads und Symmetrie aus |
-| `python tests/run.py trifix_all.py in.blend out.blend` | TriFix auf alle Dreiecke von Objekt "after" |
-| `python tests/run.py render_compare.py in.blend after front 0 1.2 0.8 out.png` | Cycles-Render mit Wireframe, Restdreiecke rot |
+| `python tests/blender/topokit/run.py` | Smoke-Test: installiert die gebaute Extension aus `repo/` über ein lokales Extension-Repo. Ruft jeden Operator auf Suzanne bzw. einem N-Gon auf, prüft Zeichnen der Panels und sauberes Deaktivieren. Muss mit `RESULT OK` enden. |
+| `python tests/blender/topokit/run.py bench_quadflow.py` | QuadFlow gegen Blenders Tris to Quads auf vier synthetischen Meshes. Optional Varianten: `"[('a', {'lines': 0.0}), ('b', {})]"` |
+| `python tests/blender/topokit/run.py run_model.py in.obj out.blend "{'relax': True}"` | QuadFlow auf einem OBJ, gibt Dreiecke, irreguläre Punkte, schlechte Quads und Symmetrie aus |
+| `python tests/blender/topokit/run.py trifix_all.py in.blend out.blend` | TriFix auf alle Dreiecke von Objekt "after" |
+| `python tests/blender/topokit/run.py render_compare.py in.blend after front 0 1.2 0.8 out.png` | Cycles-Render mit Wireframe, Restdreiecke rot |
 
 Bei allen Befehlen das Python der venv verwenden.
 

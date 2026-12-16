@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run a test script with the bpy module in an isolated Blender user dir.
-Usage: python tests/run.py [script.py] [args...]   (default: smoke_addon.py)
+Usage: python tests/blender/topokit/run.py [script.py] [args...]   (default: smoke_addon.py)
 The python running this needs the bpy wheel (pip install -r tests/requirements.txt)."""
 import os
 import pathlib
