@@ -5,7 +5,7 @@ version = "0.5.0"
 name = "SEN QuadFlow"
 tagline = "Topology tools: quads from tris and n-gons, mesh checks"
 maintainer = "PolyRebels"
-website = "https://github.com/polyrebels/SEN-Tools"
+website = "https://github.com/polyrebels/sen-tools"
 type = "add-on"
 
 blender_version_min = "4.2.0"

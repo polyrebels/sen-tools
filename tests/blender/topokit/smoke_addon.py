@@ -25,7 +25,8 @@ def check(name, ok):
         fail.append(name)
 
 
-for op in ("sen_quadflow", "sen_ngonfix", "sen_trifix", "sen_flowrelax", "sen_inspect"):
+for op in ("sen_quadflow", "sen_ngonfix", "sen_trifix", "sen_flowrelax", "sen_inspect",
+           "sen_polemove", "sen_polepairs"):
     check("operator " + op, hasattr(T, "MESH_OT_" + op))
 
 bpy.ops.mesh.primitive_monkey_add()
@@ -43,6 +44,14 @@ res = insp.result_for(ob)[0]
 print("tris", before, "->", res["TRIS"], "flipped", res["FLIPPED"], "nonmanifold", res["NONMANIFOLD"])
 check("trifix removes triangles", res["TRIS"] < before or before == 0)
 check("no flipped faces", res["FLIPPED"] == 0)
+bpy.ops.mesh.select_all(action="SELECT")
+poles_before = res["POLES3"] + res["POLES5"]
+r = bpy.ops.mesh.sen_polepairs()
+bpy.ops.mesh.sen_inspect()
+res = insp.result_for(ob)[0]
+print("poles", poles_before, "->", res["POLES3"] + res["POLES5"], "flipped", res["FLIPPED"])
+check("cancel pole pairs", r in ({"FINISHED"}, {"CANCELLED"}) and res["FLIPPED"] == 0
+      and res["POLES3"] + res["POLES5"] <= poles_before)
 bpy.ops.mesh.select_all(action="SELECT")
 check("flowrelax", bpy.ops.mesh.sen_flowrelax() == {"FINISHED"})
 

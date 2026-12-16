@@ -15,7 +15,7 @@
         "SPDX:GPL-3.0-or-later"
       ],
       "blender_version_min": "4.2.0",
-      "website": "https://github.com/polyrebels/SEN-Tools",
+      "website": "https://github.com/polyrebels/sen-tools",
       "copyright": [
         "2026 PolyRebels"
       ],
@@ -24,8 +24,8 @@
         "Modeling"
       ],
       "archive_url": "./sen_topokit-0.5.0.zip",
-      "archive_size": 32707,
-      "archive_hash": "sha256:d142cdd6cd9c420bfb78e8784b98c0d4879cac7452235cacec2666ee3fcc2772"
+      "archive_size": 41074,
+      "archive_hash": "sha256:a44cd2b6506f3b5b11ac306a9379123f80979104f605b8dba5c59f8f13e5b754"
     }
   ]
 }

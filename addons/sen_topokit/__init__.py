@@ -8,10 +8,10 @@ bl_info = {
     "version": (0, 5, 0),
     "blender": (4, 2, 0),
     "location": "View3D > Sidebar > SEN Tools > QuadFlow",
-    "description": "Topology tools: QuadFlow, NgonFix, TriFix, FlowRelax and MeshInspector",
+    "description": "Topology tools: tris and n-gons to quads, fix triangles, move poles, relax faces, mesh checks",
     "category": "Mesh",
-    "doc_url": "https://github.com/polyrebels/SEN-Tools/tree/main/addons/sen_topokit",
-    "tracker_url": "https://github.com/polyrebels/SEN-Tools/issues",
+    "doc_url": "https://github.com/polyrebels/sen-tools/tree/main/addons/sen_topokit",
+    "tracker_url": "https://github.com/polyrebels/sen-tools/issues",
 }
 
 import bpy

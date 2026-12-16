@@ -67,6 +67,31 @@ Resolves single triangles in a quad mesh, the way you would by hand. Select one 
 | Symmetry X | Do the same on the mirrored side |
 | Relax | Even out the new quads afterwards |
 
+## Move Pole
+Moves a pole (a vertex with 3 or 5+ edges) to another vertex. The mesh stays all quads, no new vertices.
+Select the pole, then Shift-select the target vertex in Edit Mode.
+
+- A single pole cannot move on its own: one edge loop between the pole and the mesh border or the next pole changes with it.
+- **Variant** in the operator panel switches between the solutions found.
+- On closed meshes the target needs another pole within reach. Otherwise raise *Max Steps*.
+
+**Open:** Sidebar › SEN Tools › QuadFlow › **Move Pole**, Right-click › **SEN Tools** or **Face › Move Pole**
+
+| Option | Meaning |
+|---|---|
+| Variant | Which solution to use, 0 = best |
+| Max Steps | How many edges may be rotated |
+| Use Mesh Border | Pole pairs may leave the mesh over its border |
+| Symmetry X | Do the same on the mirrored side |
+| Relax | Even out the changed quads afterwards |
+
+## Cancel Pole Pairs
+Removes the selected poles. A pole with 3 edges and a pole with 5 edges cancel each other, or leave over the mesh border.
+
+**Open:** Sidebar › SEN Tools › QuadFlow › **Cancel Pole Pairs**, Right-click › **SEN Tools**, **Face › Cancel Pole Pairs** or in Inspect next to *Poles*
+
+Options as in Move Pole.
+
 ## Relax Faces
 Evens out uneven quads by sliding vertices along the surface. The shape stays the same.
 
@@ -94,7 +119,7 @@ Checks the active mesh. Sidebar › SEN Tools › QuadFlow › Inspect › **Ana
 | Edges | Poles with 3 or 5+ edges, Open Borders |
 | Problems | Non-manifold Edges, Loose Geometry, Zero-area Faces, Flipped Normals |
 
-The select button next to each row selects these elements in Edit Mode. Next to *Triangles* a button runs Fix Triangles on the selected triangles.
+The select button next to each row selects these elements in Edit Mode. Next to *Triangles* a button runs Fix Triangles on the selected triangles, next to *Poles* a button runs Cancel Pole Pairs.
 
 ## Requirements
 Blender 4.2 or newer.

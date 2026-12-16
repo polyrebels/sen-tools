@@ -6,7 +6,7 @@ import bpy
 import bmesh
 from bpy.props import BoolProperty, IntProperty
 
-from . import flowrelax, polemover_core as core, quadflow as qf
+from . import flowrelax, inspector, polemover_core as core, quadflow as qf
 
 ICONS = {"move": 'VERTEXSEL', "pairs": 'AUTOMERGE_ON'}
 
@@ -96,12 +96,12 @@ def apply_plan(bm, state, plan, verts):
 
 
 def _interior_poles(bm):
-    return sum(1 for v in bm.verts
-               if not v.is_boundary and v.link_faces and len(v.link_edges) != 4)
+    """Poles as Inspect counts them."""
+    return len(inspector.find(bm, "POLES3")) + len(inspector.find(bm, "POLES5"))
 
 
 def _is_pole(v):
-    return not v.is_boundary and bool(v.link_faces) and len(v.link_edges) != 4
+    return inspector._interior(v) and len(v.link_edges) != 4
 
 
 # ---------------------------------------------------------------------------

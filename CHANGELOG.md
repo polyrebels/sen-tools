@@ -4,6 +4,10 @@ All notable changes to SEN Tools. Versions are per add-on.
 
 ## SEN QuadFlow
 
+### [Unreleased]
+- Added Move Pole and Cancel Pole Pairs.
+- Links point to the repository sen-tools.
+
 ### [0.5.0] - 2026-12-16
 - Renamed SEN TopoKit to SEN QuadFlow. Menus, messages and tooltips use the tool names: Tris to Quads, N-gons to Quads, Fix Triangles, Relax Faces, Analyze Mesh.
 - Version restarts below 1.0.0 until all planned tools are in. Blender offers 0.5.0 as an update to 1.4.0.
