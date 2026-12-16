@@ -8,7 +8,9 @@ Converts triangles to quads – better than Blender's built-in *Tris to Quads* (
 - **Quality scoring** – corner angles, flatness and diagonal balance; concave quads are never built.
 - **Matching optimization** – lone triangles are rescued by re-pairing neighbours.
 - **Edge Flow** – quads continue the existing edge lines, no diamond patches on triangulated quad meshes.
-- **No leftover triangles** – remaining triangles are resolved with short strip cuts.
+- **Line Detection** – finds the edge lines that already run through the triangles and keeps them.
+- **Symmetry** – on symmetric meshes both sides get the same quads.
+- **Leftover triangles** – resolved with short strip cuts where clean quads are possible. With *Force All Quads* no triangle is left.
 - Delimit by seams, sharp edges, materials and UVs.
 - Edit Mode: selected faces. Object Mode: all selected meshes.
 
@@ -20,9 +22,12 @@ Converts triangles to quads – better than Blender's built-in *Tris to Quads* (
 | Max Corner Deviation | Max deviation of a quad corner from 90° |
 | Regularity | Prefer vertices with exactly 4 edges |
 | Edge Flow | Continue existing edge lines (0 = off) |
+| Line Detection | Keep the edge lines that run through the triangles (0 = off) |
+| Symmetry X | Mirror every decision across the local X axis on symmetric meshes |
 | Rescue Lone Triangles | Re-pair neighbours so fewer triangles stay |
 | Remove Leftover Triangles | Resolve the rest with short strip cuts |
-| Force All Quads | Also convert slivers and pole triangles |
+| Max Strip Length | How many quads a cut may run through |
+| Force All Quads | Remove every triangle, also with long cuts and triangle-shaped quads |
 | Redo Existing Quads | Re-triangulate selected quads first and redo them |
 | Relax | Even out the new quads with FlowRelax |
 | Relax Iterations | How often the vertices are moved |
@@ -59,6 +64,7 @@ Evens out uneven quads by sliding vertices along the surface. The shape stays th
 | Strength | How far a vertex moves per iteration |
 | Keep Edges Above | Vertices on edges sharper than this angle stay in place |
 | Keep Seams | Vertices on edges marked as seam stay in place |
+| Symmetry X | Keep the result mirror-symmetric on symmetric meshes |
 | Keep UVs and Weights | Move UVs and vertex weights with the vertices. Vertices on UV island borders stay in place |
 
 ## MeshInspector

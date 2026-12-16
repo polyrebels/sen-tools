@@ -18,10 +18,15 @@ This module treats the problem as a *matching* problem on the triangle graph:
 3. Augmenting   Remaining single triangles are "rescued" by searching alternating
    paths     chains (re-pairing neighbours) so far more triangles end up in quads.
 4. Refinement   Local swaps that raise the total quad quality without losing quads.
-5. Leftovers    Triangles that still have no partner are connected through a short
+5. Lines        Edges that continue straight into a neighbour at both ends belong
+                to an edge line. Pairs that keep these lines are preferred, so the
+                original quad layout of a triangulated mesh comes back.
+6. Symmetry     On mirror-symmetric meshes every decision is made on one side and
+                mirrored, so both sides get the same quads.
+7. Leftovers    Triangles that still have no partner are connected through a short
                 strip of quads (like a partial loop cut) and re-meshed into quads.
                 With "Force All Quads", slivers and pole triangles become
-                triangle-shaped quads, so in practice no triangle is left over.
+                triangle-shaped quads, so no triangle is left over.
 
 Additional extras: delimit by seams, sharp edges, materials and UVs, works in
 Edit Mode (selected faces) and Object Mode (all selected mesh objects), and can
@@ -117,6 +122,54 @@ def _score_pair(f1, f2, edge, max_face_angle, max_shape_angle):
 
     q = (0.55 * shape_q + 0.25 * worst_q + 0.20 * diag_q) * (0.6 + 0.4 * flat_q)
     return max(q, 1e-6)
+
+
+def _line_strength(edges, max_turn=math.radians(35.0)):
+    """How clearly each edge is part of a continuous edge line (0..1).
+
+    An edge is a line edge when it continues almost straight into another
+    edge at both ends, and that edge continues straight back into it.
+    Diagonals of triangulated quads usually stop at one end.
+    """
+    cache = {}
+
+    def cont(e, v):
+        key = (e, v)
+        res = cache.get(key)
+        if res is not None:
+            return res
+        n = v.normal
+        d = v.co - e.other_vert(v).co
+        d -= n * d.dot(n)
+        res = (math.pi, None)
+        if d.length_squared > 1e-24:
+            for e2 in v.link_edges:
+                if e2 is e:
+                    continue
+                d2 = e2.other_vert(v).co - v.co
+                d2 -= n * d2.dot(n)
+                if d2.length_squared < 1e-24:
+                    continue
+                a = d.angle(d2)
+                if a < res[0]:
+                    res = (a, e2)
+        cache[key] = res
+        return res
+
+    out = {}
+    for e in edges:
+        if len(e.link_faces) != 2:
+            out[e] = 1.0
+            continue
+        s = 1.0
+        for v in e.verts:
+            a, e2 = cont(e, v)
+            if e2 is None or cont(e2, v)[1] is not e:
+                s = 0.0
+                break
+            s = min(s, max(0.0, 1.0 - a / max_turn))
+        out[e] = s
+    return out
 
 
 def _uvs_match(f1, f2, edge, uv_layers, eps=1e-5):
@@ -740,6 +793,19 @@ def _choose_caps(t, kind, faces, edges, t2, strict, min_angle, max_fold):
     return None
 
 
+def _mirror_cand(mirror, c):
+    cost, n, t, kind, faces, edges, t2, sm, em = c
+    mt = mirror.face(t)
+    mf = [mirror.face(f) for f in faces]
+    me = [mirror.edge(e) for e in edges]
+    mt2 = mirror.face(t2) if t2 is not None else None
+    if mt is None or any(f is None for f in mf) or any(e is None for e in me):
+        return None
+    if t2 is not None and mt2 is None:
+        return None
+    return (cost, n, mt, kind, mf, me, mt2, sm, em)
+
+
 def fix_leftover_triangles(bm, in_region, opts, path_region=None):
     """Resolve remaining triangles with strip cuts. Returns number fixed."""
     uv_layers = list(bm.loops.layers.uv) if opts["delimit_uv"] else []
@@ -782,13 +848,35 @@ def fix_leftover_triangles(bm, in_region, opts, path_region=None):
             cands.sort(key=lambda c: (c[0], c[1]))
             used = set()
             plan = []
+            mirror = _Mirror(bm) if opts.get("mirror") else None
+            if mirror is not None and not mirror.ok:
+                mirror = None
             for c in cands:
                 t, kind, faces, t2 = c[2], c[3], c[4], c[6]
                 group = [t] + faces + ([t2] if t2 is not None else [])
                 if any(f in used for f in group):
                     continue
-                used.update(group)
-                plan.append(c)
+                if mirror is None:
+                    used.update(group)
+                    plan.append(c)
+                    continue
+                mc = _mirror_cand(mirror, c)
+                if mc is None:
+                    if mirror.face(t) is None:
+                        used.update(group)
+                        plan.append(c)
+                    continue
+                if mirror.side(t) < 0:
+                    continue
+                mgroup = [mc[2]] + mc[4] + ([mc[6]] if mc[6] is not None else [])
+                if set(mgroup) == set(group):
+                    used.update(group)
+                    plan.append(c)
+                elif not any(f in used or f in group for f in mgroup):
+                    used.update(group)
+                    used.update(mgroup)
+                    plan.append(c)
+                    plan.append(mc)
             if not plan:
                 if last_tier and opts.get("force_quads") and limit < max_cost * 32:
                     limit *= 2
@@ -803,6 +891,75 @@ def fix_leftover_triangles(bm, in_region, opts, path_region=None):
                     if f.is_valid:
                         f.select = True
     return fixed
+
+# ---------------------------------------------------------------------------
+# Symmetry
+# ---------------------------------------------------------------------------
+
+class _Mirror:
+    """Mirror map across the local X axis."""
+
+    def __init__(self, bm):
+        from mathutils.kdtree import KDTree
+        verts = list(bm.verts)
+        if not verts:
+            self.ok = False
+            return
+        lo = [min(v.co[i] for v in verts) for i in range(3)]
+        hi = [max(v.co[i] for v in verts) for i in range(3)]
+        size = max(hi[i] - lo[i] for i in range(3)) or 1.0
+        self.eps = size * 1e-4
+        kd = KDTree(len(verts))
+        for i, v in enumerate(verts):
+            kd.insert(v.co, i)
+        kd.balance()
+        self.vmap = {}
+        for v in verts:
+            co = v.co.copy()
+            co.x = -co.x
+            _c, i, d = kd.find(co)
+            if i is not None and d <= self.eps:
+                self.vmap[v] = verts[i]
+        self.ratio = len(self.vmap) / len(verts)
+        self.ok = self.ratio >= 0.9
+
+    def side(self, face):
+        x = sum(v.co.x for v in face.verts) / len(face.verts)
+        if x > self.eps:
+            return 1
+        if x < -self.eps:
+            return -1
+        return 0
+
+    def vert(self, v):
+        return self.vmap.get(v)
+
+    def edge(self, e):
+        a, b = self.vmap.get(e.verts[0]), self.vmap.get(e.verts[1])
+        if a is None or b is None:
+            return None
+        for x in a.link_edges:
+            if x.other_vert(a) is b:
+                return x
+        return None
+
+    def face(self, f):
+        mv = [self.vmap.get(v) for v in f.verts]
+        if any(v is None for v in mv):
+            return None
+        target = set(mv)
+        for g in mv[0].link_faces:
+            if len(g.verts) == len(mv) and set(g.verts) == target:
+                return g
+        return None
+
+
+def _shared_edge(f1, f2):
+    for e in f1.edges:
+        if f2 in e.link_faces:
+            return e
+    return None
+
 
 # ---------------------------------------------------------------------------
 # Core
@@ -831,13 +988,16 @@ def tris_to_quads_bmesh(bm, faces, opts, use_select=False):
     max_face = opts["max_face_angle"]
     max_shape = opts["max_shape_angle"]
 
-    relax_ok = bool(opts.get("force_quads")) and bool(opts.get("fix_leftovers"))
+    relax_ok = bool(opts.get("relaxed_pairs", True)) and bool(opts.get("fix_leftovers"))
     relax_face = max(max_face, math.radians(60.0))
     relax_shape = math.radians(88.0)
     relaxed = set()
     seen = set()
     pairs = []
     edges = []
+    lines = opts.get("lines", 0.0)
+    if lines > 0.0:
+        strength = _line_strength({e for f in tris for e in f.edges})
     for f in tris:
         for e in f.edges:
             if e in seen:
@@ -858,8 +1018,18 @@ def tris_to_quads_bmesh(bm, faces, opts, use_select=False):
             if uv_layers and not _uvs_match(f1, f2, e, uv_layers):
                 continue
             q = _score_pair(f1, f2, e, max_face, max_shape)
+            if lines > 0.0:
+                outer = [x for x in f1.edges if x is not e] + [x for x in f2.edges if x is not e]
+                line_q = (sum(strength[x] for x in outer) / 4.0 - strength[e] + 1.0) * 0.5
+                if q <= 0.0 and line_q >= 0.75:
+                    # the triangles clearly form a quad of the existing edge lines
+                    q = _score_pair(f1, f2, e, relax_face, relax_shape)
+                if q > 0.0:
+                    q = q * (1.0 - 0.7 * lines) + line_q * 0.7 * lines
             if q <= 0.0:
                 if not relax_ok:
+                    continue
+                if lines > 0.0 and line_q < 0.5:
                     continue
                 # imperfect but still convex quad: only used to rescue leftovers
                 q = _score_pair(f1, f2, e, relax_face, relax_shape)
@@ -870,6 +1040,51 @@ def tris_to_quads_bmesh(bm, faces, opts, use_select=False):
                 relaxed.add((index[f2], index[f1]))
             pairs.append((index[f1], index[f2], q))
             edges.append(e)
+
+    mirror = None
+    mt = side = None
+    if opts.get("symmetry"):
+        mirror = _Mirror(bm)
+        if not mirror.ok:
+            mirror = None
+    if mirror is not None:
+        eps = mirror.eps
+        by_key = {}
+        keys = []
+        for n, (i, j, _q) in enumerate(pairs):
+            key = frozenset(tris[i].verts) | frozenset(tris[j].verts)
+            keys.append(key)
+            by_key[key] = n
+        partner = []
+        keep = []
+        for n, key in enumerate(keys):
+            mk = [mirror.vert(v) for v in key]
+            p = by_key.get(frozenset(mk)) if all(v is not None for v in mk) else None
+            cx = sum(v.co.x for v in key) / 4.0
+            if p is None:
+                ok = True
+            elif p == n:
+                ok = True
+            else:
+                ok = cx > eps
+            partner.append(p)
+            keep.append(ok)
+        mirror_of = {}
+        new_pairs, new_edges = [], []
+        for n, ok in enumerate(keep):
+            if not ok:
+                continue
+            i, j, _q = pairs[n]
+            p = partner[n]
+            if p is not None and p != n:
+                mirror_of[(i, j)] = (pairs[p][0], pairs[p][1], edges[p])
+                mirror_of[(j, i)] = mirror_of[(i, j)]
+            new_pairs.append(pairs[n])
+            new_edges.append(edges[n])
+        pairs, edges = new_pairs, new_edges
+        m_left = {v for f in tris for v in f.verts if v.co.x < -eps}
+    else:
+        m_left = ()
 
     edge_of = {}
     for (i, j, _q), e in zip(pairs, edges):
@@ -893,6 +1108,8 @@ def tris_to_quads_bmesh(bm, faces, opts, use_select=False):
         for v, k in vidx.items():
             val0[k] = len(v.link_edges)
             # only judge vertices whose whole fan is being converted
+            if v in m_left:
+                continue
             if all(f in index for f in v.link_faces):
                 target[k] = 3 if v.is_boundary else 4
     m = _Matcher(len(tris), pairs, ends, val0, target, lam, relaxed)
@@ -940,6 +1157,24 @@ def tris_to_quads_bmesh(bm, faces, opts, use_select=False):
 
     result = m.result()
     dissolve = [edge_of[(i, j)] for i, j in result]
+    if mirror is not None:
+        used = set()
+        for i, j in result:
+            used.add(i)
+            used.add(j)
+        extra = 0
+        for i, j in list(result):
+            mp = mirror_of.get((i, j))
+            if mp is None:
+                continue
+            a, b, e = mp
+            if a in used or b in used:
+                continue
+            used.add(a)
+            used.add(b)
+            dissolve.append(e)
+            extra += 1
+        result = list(result) + [None] * extra
     if dissolve:
         bmesh.ops.dissolve_edges(bm, edges=dissolve, use_verts=False, use_face_split=False)
 
@@ -951,7 +1186,8 @@ def tris_to_quads_bmesh(bm, faces, opts, use_select=False):
         else:
             in_region = lambda f: True
         path_region = (lambda f: True) if opts.get("cut_outside") else None
-        fixed = fix_leftover_triangles(bm, in_region, dict(opts, select_new=use_select), path_region)
+        fixed = fix_leftover_triangles(bm, in_region, dict(opts, select_new=use_select,
+                                                            mirror=mirror is not None), path_region)
         remaining = sum(1 for f in bm.faces if len(f.verts) == 3 and in_region(f))
         created += fixed
     return created, remaining
@@ -985,6 +1221,14 @@ class MESH_OT_sen_quadflow(bpy.types.Operator):
         description="Grow quads from clean areas and prefer pairs that continue the existing edge lines "
                     "(fixes diamond patches on triangulated quad meshes). 0 = off",
         default=1.0, min=0.0, max=5.0)
+    lines: FloatProperty(
+        name="Line Detection",
+        description="Find the edge lines that already run through the triangles and keep them. 0 = off",
+        default=1.0, min=0.0, max=1.0)
+    symmetry: BoolProperty(
+        name="Symmetry X",
+        description="Mirror every decision across the local X axis, when the mesh is symmetric",
+        default=True)
     augment: BoolProperty(
         name="Rescue Lone Triangles",
         description="Re-pair neighbouring triangles so fewer triangles are left over",
@@ -1005,12 +1249,12 @@ class MESH_OT_sen_quadflow(bpy.types.Operator):
     strip_length: IntProperty(
         name="Max Strip Length",
         description="How many quads a cut may run through to connect two leftover triangles",
-        default=16, min=0, max=1000)
+        default=4, min=0, max=1000)
     force_quads: BoolProperty(
         name="Force All Quads",
-        description="Also fix triangles that cannot become clean quads (slivers, poles): they get an extra "
-                    "vertex on one edge and become triangle-shaped quads. Never creates concave quads",
-        default=True)
+        description="Remove every triangle, also with long cuts and triangle-shaped quads. "
+                    "Can disturb clean edge lines",
+        default=False)
     use_border: BoolProperty(
         name="Use Mesh Border",
         description="A single leftover triangle may be resolved by a cut that ends at the mesh border",
@@ -1047,6 +1291,8 @@ class MESH_OT_sen_quadflow(bpy.types.Operator):
         col.prop(self, "max_shape_angle")
         col.prop(self, "regularity")
         col.prop(self, "flow")
+        col.prop(self, "lines")
+        col.prop(self, "symmetry")
         col.separator()
         col.prop(self, "augment")
         sub = col.column()
@@ -1082,6 +1328,8 @@ class MESH_OT_sen_quadflow(bpy.types.Operator):
             "max_shape_angle": self.max_shape_angle,
             "regularity": self.regularity,
             "flow": self.flow,
+            "lines": self.lines,
+            "symmetry": self.symmetry,
             "augment": self.augment,
             "max_depth": self.max_depth,
             "refine": self.refine,

@@ -140,6 +140,23 @@ def relax(bm, faces, opts, ref=None):
         verts = _movable(bm, faces, opts, ref)
         if not verts:
             return 0
+        mirror_pairs = center = ()
+        if opts.get("symmetry", True):
+            from .quadflow import _Mirror
+            mirror = _Mirror(bm)
+            if mirror.ok:
+                movable = set(verts)
+                verts = [v for v in verts if mirror.vert(v) is None or mirror.vert(v) in movable]
+                mirror_pairs = []
+                center = []
+                for v in verts:
+                    m = mirror.vert(v)
+                    if m is None:
+                        continue
+                    if m is v:
+                        center.append(v)
+                    elif v.co.x > 0.0:
+                        mirror_pairs.append((v, m))
         step = opts["strength"]
         for _it in range(opts["iterations"]):
             targets = []
@@ -162,6 +179,11 @@ def relax(bm, faces, opts, ref=None):
                     continue
                 loc, _n, _i, _d = ref.bvh.find_nearest(p)
                 v.co = p if loc is None else loc
+            for v in center:
+                v.co.x = 0.0
+            for v, m in mirror_pairs:
+                m.co = v.co
+                m.co.x = -v.co.x
             bm.normal_update()
         if opts["keep_attributes"]:
             _transfer(ref, verts, bm)
@@ -178,6 +200,7 @@ def default_opts(**kw):
         "keep_angle": math.radians(40.0),
         "keep_seams": True,
         "keep_attributes": True,
+        "symmetry": True,
     }
     opts.update(kw)
     return opts
@@ -205,6 +228,10 @@ class MESH_OT_sen_flowrelax(bpy.types.Operator):
         name="Keep Seams",
         description="Vertices on edges marked as seam stay in place",
         default=True)
+    symmetry: BoolProperty(
+        name="Symmetry X",
+        description="Keep the result mirror-symmetric across the local X axis, when the mesh is symmetric",
+        default=True)
     keep_attributes: BoolProperty(
         name="Keep UVs and Weights",
         description="Move UVs and vertex weights with the vertices so textures and rigs stay in place",
@@ -219,7 +246,7 @@ class MESH_OT_sen_flowrelax(bpy.types.Operator):
     def execute(self, context):
         opts = default_opts(
             iterations=self.iterations, strength=self.strength, keep_angle=self.keep_angle,
-            keep_seams=self.keep_seams, keep_attributes=self.keep_attributes)
+            keep_seams=self.keep_seams, keep_attributes=self.keep_attributes, symmetry=self.symmetry)
         total = 0
         if context.mode == 'EDIT_MESH':
             for ob in context.objects_in_mode_unique_data:

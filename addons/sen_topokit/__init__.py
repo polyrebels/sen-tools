@@ -5,7 +5,7 @@
 bl_info = {
     "name": "SEN TopoKit",
     "author": "PolyRebels",
-    "version": (1, 2, 0),
+    "version": (1, 3, 0),
     "blender": (4, 2, 0),
     "location": "View3D > Sidebar > SEN Tools > TopoKit",
     "description": "Topology tools: QuadFlow, NgonFix, FlowRelax and MeshInspector",
