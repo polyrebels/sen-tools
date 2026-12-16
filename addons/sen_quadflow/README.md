@@ -24,7 +24,7 @@ Options in the redo panel (bottom left):
 | Edge Flow | Continue existing edge lines (0 = off) |
 | Rescue Lone Triangles | Re-pair neighbours so fewer triangles stay |
 | Remove Leftover Triangles | Resolve the rest with short strip cuts |
-| Force All Quads | Also convert slivers / pole triangles (triangle-shaped quads) |
+| Force All Quads | Also convert slivers and pole triangles |
 | Redo Existing Quads | Re-triangulate selected quads first and redo them |
 
 ## Requirements

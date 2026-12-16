@@ -1,7 +1,5 @@
 name: Check build
 
-# The built add-ons in ./repo are committed. This check makes sure they
-# match the sources (run `python tools/build.py` before committing).
 on:
   push:
     branches: [main]
