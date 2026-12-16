@@ -12,7 +12,8 @@ Free Blender add-ons by **PolyRebels**. In Blender: Sidebar (N) › **SEN Tools*
 1. Blender 4.2+ › **Edit › Preferences › Get Extensions**
 2. Top right **Repositories ▾ › + › Add Remote Repository**
 3. URL: `https://raw.githubusercontent.com/polyrebels/SEN-Tools/main/repo/index.json`
-4. Install the add-ons from the list. Blender notifies you about updates.
+4. Tick **Check for Updates on Startup**.
+5. Install the add-ons from the list. Blender shows new versions at startup, install them with **Update**.
 
 ### Option B – Download the zip
 1. Download: [SEN TopoKit 1.3.0](https://github.com/polyrebels/SEN-Tools/raw/main/repo/sen_topokit-1.3.0.zip)
